@@ -1,193 +1,120 @@
 # Copilot Instructions — Comet X Ultimate v4
 
 ## Project Overview
-Bootstrap repo for AI agents & automation. Dual-remote setup: Azure DevOps (primary), GitHub (secondary).
+Multi-agent automation platform: AI agents (AG1→AG2→AG3) orchestrate Power Automate Desktop flows, Azure services, and social integrations. **Dual-remote**: Azure DevOps (primary) + GitHub (secondary).
 
-## Architecture
-
-```mermaid
-flowchart TB
-    subgraph UI["🖥️ UI/Channels"]
-        EXE[EXE App]
-        CLI[CLI]
-        Teams[Teams Bot]
-        Web[Web Portal]
-    end
-
-    subgraph Agents["🤖 Agent Pipeline"]
-        AG1[AG1: Understanding]
-        AG2[AG2: Orchestration]
-        AG3[AG3: Reporting]
-        AG1 -->|artifacts/ag1-*.json| AG2
-        AG2 -->|artifacts/ag2-*.json| AG3
-    end
-
-    subgraph PAD["🌐 Browser Automation"]
-        PADFlows[Power Automate Desktop]
-        Edge[Edge WebDriver]
-        PADFlows --> Edge
-    end
-
-    subgraph Azure["☁️ Azure Services"]
-        EntraID[Entra ID]
-        KV[Key Vault]
-        Storage[Blob Storage]
-        VM[VM]
-    end
-
-    subgraph Integrations["🔗 Integrations"]
-        GHA[GitHub Actions]
-        SMTP[Outlook SMTP]
-        XAPI[X API]
-    end
-
-    UI --> Agents
-    Agents --> PAD
-    Agents --> Azure
-    AG3 --> Integrations
+## Architecture at a Glance
 ```
+UI (Web/CLI/Teams) → AG1 (Understanding) → AG2 (Orchestration) → AG3 (Reporting)
+                                ↓                    ↓                   ↓
+                           JSON artifacts      PAD flows           X/Email publish
+```
+- **Agents communicate via JSON files** in `artifacts/`, not HTTP/queues
+- **PAD flows** handle browser automation (Edge WebDriver)
+- **Platform** (`/platform`) is a React+Vite chat UI with Express backend calling Azure AI models
 
-## Key Conventions
+## Critical Conventions
 
-### Security (STRICT)
-- **OIDC only** — No long-lived secrets; use `id-token: write` permission
-- **Key Vault** — All secrets via `@Microsoft.KeyVault(SecretUri=...)` references
-- **Fail fast** — CodeQL + Trivy scans block on CRITICAL severity only
-- See [SECURITY.md](../SECURITY.md) for policy
+### Security — STRICT
+- **OIDC only**: No stored secrets. Use `id-token: write` in GitHub Actions
+- **Key Vault refs**: `@Microsoft.KeyVault(SecretUri=...)` — never inline secrets
+- **Scans**: CodeQL + Trivy fail on `CRITICAL` severity only
 
 ### Azure Resource Naming
-Pattern: `cometx-<service>-<env>`
-
-| Resource | Dev | Prod |
-|----------|-----|------|
-| Key Vault | `cometx-kv-dev` | `cometx-kv-prod` |
-| Storage | `cometxstgdev` | `cometxstgprod` |
-| VM | `cometx-vm-dev` | `cometx-vm-prod` |
-| App Service | `cometx-app-dev` | `cometx-app-prod` |
+Pattern: `cometx-<service>-<env>` (e.g., `cometx-kv-prod`, `cometxstgdev`)
 
 ### PowerShell Standards
-- UTF-8 encoding for all files: `-Encoding UTF8`
-- Error handling: Use `-ErrorAction Stop` or `$ErrorActionPreference = 'Stop'`
-- Paths: Always use full paths or `Join-Path` to avoid resolution issues
+```powershell
+$ErrorActionPreference = 'Stop'     # Always set at script top
+-Encoding UTF8                       # All file writes
+Join-Path $PSScriptRoot "..."        # Never use relative paths
+```
 
 ### Git Workflow
 ```powershell
-# Dual-remote push pattern
-git push origin main          # Azure DevOps (primary)
-git push github main          # GitHub (secondary)
+git push origin main   # Azure DevOps (primary)
+git push github main   # GitHub (secondary)
 ```
 
-### GitHub Actions
-- Workflows live in `.github/workflows/`
-- Security scans: [security-ci.yml](.github/workflows/security-ci.yml)
-- Permissions: Always use least-privilege (`contents: read`, explicit `id-token: write`)
+## Agent Pipeline Pattern
 
-## Agent Development Patterns
+| Agent | Role | Input | Output |
+|-------|------|-------|--------|
+| AG1 | Understanding | Raw user input | `ag1-<timestamp>-context.json` |
+| AG2 | Orchestration | AG1 artifact | `ag2-<timestamp>-tasks.json` + PAD execution |
+| AG3 | Reporting | AG2 artifact | `ag3-<timestamp>-report.json` + notifications |
 
-### Agent Naming & Communication
-| Agent | Role | Responsibility |
-|-------|------|----------------|
-| AG1 | Understanding | Parse input, context extraction |
-| AG2 | Orchestration | Route tasks, coordinate agents |
-| AG3 | Reporting | Format output, notify channels |
+**Artifact naming**: `ag<N>-<ISO-timestamp>-<type>.json`
+**Example**: See [artifacts/examples/](../artifacts/examples/) for real JSON structures
 
-**Communication via JSON artifacts** (not HTTP/Queue):
-```
-artifacts/
-├── ag1-2025-12-21T14-30-00Z-context.json    # AG1 output
-├── ag2-2025-12-21T14-30-05Z-tasks.json      # AG2 output
-└── ag3-2025-12-21T14-30-10Z-report.json     # AG3 output
-```
-
-Artifact naming: `ag<N>-<ISO-timestamp>-<type>.json`
-
-### PAD Integration
-**Flow naming pattern:** `flow-<task>-<context>`
-
-| Flow Name | Purpose |
-|-----------|---------|
-| `flow-login-scrape` | Authenticate and scrape data |
-| `flow-report-export` | Generate and export reports |
-| `flow-form-submit` | Fill and submit web forms |
-
-- Browser flows use Edge WebDriver
-- Store flow definitions in `/flows/` directory
-- Trigger via `Start-PADFlow` wrapper function
-
-## File Structure (Target)
-```
-cometx/
-├── .github/
-│   ├── workflows/              # CI/CD pipelines
-│   │   ├── security-ci.yml     # CodeQL + Trivy + OIDC
-│   │   └── azure-deploy.yml    # OIDC deployment
-│   └── copilot-instructions.md
-├── agents/                     # AG1, AG2, AG3 implementations
-├── artifacts/
-│   ├── examples/               # Sample JSON outputs
-│   ├── logs/                   # PAD execution logs
-│   └── reports/                # Generated reports
-├── pad/flows/                  # PAD flow definitions
-├── scripts/
-│   ├── run-pad.ps1            # PAD runner (multi-lang + Azure upload)
-│   ├── publish-report.ps1     # Upload latest report
-│   ├── init-agent.ps1         # Agent scaffolding
-│   └── setup-oidc.ps1         # Azure OIDC setup
-├── src/                        # Core application code
-└── tests/                      # Test suites
-```
-
-## Quick Commands
+### Creating Agents
 ```powershell
-# Run PAD flow with auto language detection
-.\scripts\run-pad.ps1 -WorkflowName "flow-report-export" -Lang auto `
+.\scripts\init-agent.ps1 -AgentName "AG1" -Template "understanding"
+.\scripts\init-agent.ps1 -AgentName "AG2" -Template "orchestration"
+.\scripts\init-agent.ps1 -AgentName "AG3" -Template "reporting"
+```
+Templates scaffold Python agents with the correct JSON output structure.
+
+## PAD Flow Integration
+
+**Flow naming**: `flow-<task>-<context>` (e.g., `flow-login-scrape`, `flow-report-export`)
+
+```powershell
+# Run flow with Azure upload
+.\scripts\run-pad.ps1 -WorkflowName "flow-report-export" `
+  -InputObject @{ date="2025-12-21"; format="xlsx"; region="SA" } `
   -ArtifactGlob "artifacts/reports/*.xlsx" `
   -UploadToAzure -StorageAccountName "cometxstgprod"
-
-# Publish latest report to Azure
-.\scripts\publish-report.ps1 -StorageAccountName "cometxstgprod" -Lang auto
-
-# Setup Azure OIDC for GitHub Actions
-.\scripts\setup-oidc.ps1 -AppName "cometx-github-oidc" -GitHubOrg "Grar00t" -GitHubRepo "cometx"
-
-# Initialize new agent
-.\scripts\init-agent.ps1 -AgentName "AG1" -Template "understanding"
-
-# Dual-remote push
-git push origin main && git push github main
 ```
 
-## OIDC Authentication
-GitHub Actions authenticate to Azure using **Workload Identity Federation** (no secrets):
+Flow documentation: [pad/flows/README.md](../pad/flows/README.md)
 
-1. **Federated Credential** in Entra ID App Registration:
-   - Issuer: `https://token.actions.githubusercontent.com`
-   - Audience: `api://AzureADTokenExchange`
-   - Subject: `repo:Grar00t/cometx:ref:refs/heads/main`
+## Platform (Chat UI)
 
-2. **GitHub Secrets** (Variables, not secrets with values):
-   - `AZURE_CLIENT_ID`
-   - `AZURE_TENANT_ID`
-   - `AZURE_SUBSCRIPTION_ID`
+**Stack**: React 18 + TypeScript + Vite + Tailwind + Zustand | Express backend
 
-3. **Workflow permissions**:
-   ```yaml
-   permissions:
-     id-token: write
-     contents: read
-   ```
+**Key patterns**:
+- **State**: Zustand store at `platform/src/store/chatStore.ts` with `persist` middleware
+- **API**: `/api/chat` (sync) and `/api/chat/stream` (SSE) in `platform/server/index.js`
+- **Models**: GPT-4.1, Claude Opus 4.5, DeepSeek R1 via Azure endpoints
+- **Arabic-first**: RTL support, Arabic system prompts by default
 
-## Multi-Language Support
-Scripts support: `ar` (العربية), `en`, `fr`, `tr`, `de`, `es`, `auto`
+```bash
+cd platform && npm install && cd server && npm install && cd ..
+npm run start  # Runs both frontend (3000) and backend (4000)
+```
 
+## Multi-Language Scripts
+Scripts support: `ar`, `en`, `fr`, `tr`, `de`, `es`, `auto`
 ```powershell
-# Auto-detect from system UI culture
-.\scripts\run-pad.ps1 -WorkflowName "flow-report-export" -Lang auto
-
-# Force Arabic
-.\scripts\run-pad.ps1 -WorkflowName "flow-report-export" -Lang ar
-
-# Override via environment variable
-$Env:COMETX_LANG = "fr"
+$Env:COMETX_LANG = "ar"  # Override detection
 .\scripts\run-pad.ps1 -WorkflowName "flow-report-export" -Lang auto
 ```
+
+## Social Publishing (X/Twitter)
+AG3 gates social posts via `x-publish.ps1`:
+- Rate limits, artifact validation, human approval for sensitive content
+- Payload: `artifacts/social/payload.json`
+```powershell
+.\scripts\x-publish.ps1 -PayloadPath "artifacts/social/payload.json" -DryRun
+```
+
+## CI/CD
+
+**Workflows** in `.github/workflows/`:
+- `security-ci.yml`: CodeQL + Trivy on push/PR
+- `azure-deploy.yml`: OIDC deployment with environment selection
+
+**Required GitHub vars** (not secrets):
+- `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`
+
+## Key File Locations
+
+| Purpose | Path |
+|---------|------|
+| Agent scaffolding | `scripts/init-agent.ps1` |
+| PAD runner | `scripts/run-pad.ps1` |
+| Chat API server | `platform/server/index.js` |
+| Chat state store | `platform/src/store/chatStore.ts` |
+| Artifact examples | `artifacts/examples/ag*.json` |
+| Social payload | `artifacts/social/payload.json` |

@@ -1,0 +1,22 @@
+{
+  "agent": "AG1",
+  "version": "1.0",
+  "timestamp": "2025-12-21T00:15:00Z",
+  "task": "ParseUserInput",
+  "status": "success",
+  "input_text": "طلع لي تقرير مبيعات اليوم السعودي فقط",
+  "language": "ar",
+  "intents": [
+    { "name": "GenerateSalesReport", "confidence": 0.92 }
+  ],
+  "entities": {
+    "date_range": "today",
+    "market": "SA"
+  },
+  "normalized_task": {
+    "task": "DailySalesReport",
+    "parameters": { "region": "SA", "date": "2025-12-21" }
+  },
+  "nextAgent": "AG2",
+  "trace": [ "lang_detect:ar", "ner:region=SA", "date_resolve:today->2025-12-21" ]
+}

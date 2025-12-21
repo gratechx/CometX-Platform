@@ -1,122 +1,147 @@
-# GraTech CometX
+# Comet X Ultimate v4
 
-🚀 Modern AI-powered web application with seamless Azure deployment.
+> 🚀 Bootstrap repo for AI agents & automation  
+> **Azure DevOps** (primary) | **GitHub** (secondary)
 
-## Features
+[![Security-CI](https://github.com/Grar00t/cometx/actions/workflows/security-ci.yml/badge.svg)](https://github.com/Grar00t/cometx/actions/workflows/security-ci.yml)
 
-- ⚡ **React + TypeScript + Vite** - Fast, modern development
-- 🎨 **Tailwind CSS** - Beautiful, responsive UI
-- 🤖 **Google Generative AI** - Integrated AI capabilities
-- 🐳 **Docker** - Containerized deployment
-- ☁️ **Azure Ready** - One-command deployment
-- 🔒 **OIDC Auth** - Secure, secretless authentication
-- 🛡️ **Security First** - Automated scanning (Trivy, CodeQL)
+## 🎯 Overview
 
-## Quick Start
+Multi-agent automation platform combining:
+- **AI Agents** (AG1 → AG2 → AG3) for intelligent task processing
+- **Power Automate Desktop** for browser automation
+- **Azure Services** for cloud infrastructure
+- **GitHub Actions** for CI/CD
 
-### Local Development
+## 📐 Architecture
 
-```bash
-# Install dependencies
-npm install
+```mermaid
+flowchart TB
+    subgraph UI["🖥️ UI/Channels"]
+        EXE[EXE App]
+        CLI[CLI]
+        Teams[Teams Bot]
+        Web[Web Portal]
+    end
 
-# Start dev server
-npm run dev
+    subgraph Agents["🤖 Agent Pipeline"]
+        AG1[AG1: Understanding]
+        AG2[AG2: Orchestration]
+        AG3[AG3: Reporting]
+        AG1 -->|artifacts/ag1-*.json| AG2
+        AG2 -->|artifacts/ag2-*.json| AG3
+    end
 
-# Build for production
-npm run build
+    subgraph PAD["🌐 Browser Automation"]
+        PADFlows[Power Automate Desktop]
+        Edge[Edge WebDriver]
+        PADFlows --> Edge
+    end
 
-# Preview production build
-npm run preview
+    subgraph Azure["☁️ Azure Services"]
+        EntraID[Entra ID]
+        KV[Key Vault]
+        Storage[Blob Storage]
+    end
+
+    UI --> Agents
+    Agents --> PAD
+    Agents --> Azure
+    AG3 --> GHA[GitHub Actions]
 ```
 
-### Deploy to Azure
+## 🚀 Quickstart
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for complete deployment guide.
+### Prerequisites
+- Windows 11 with PowerShell 7+
+- Power Automate Desktop
+- Azure CLI (`az`) + GitHub CLI (`gh`)
+- Python 3.11+
+
+### Setup
 
 ```powershell
-# One command to rule them all
-.\setup-azure.ps1
+# Clone the repo
+git clone https://github.com/Grar00t/cometx.git
+cd cometx
+
+# Add Azure DevOps remote (primary)
+git remote add origin https://dev.azure.com/cometxsa/cometx/_git/cometx
+
+# Initialize first agent
+.\scripts\init-agent.ps1 -AgentName "AG1" -Template "understanding"
+
+# Run PAD flow (example)
+.\scripts\run-pad.ps1 -Flow "flow-report-export" -Headless
 ```
 
-## Project Structure
+### Create All Agents
 
-```
-gratech-cometx/
-├── src/
-│   ├── components/      # React components
-│   ├── services/        # API services
-│   ├── utils/           # Utilities
-│   ├── App.tsx          # Main app
-│   └── index.tsx        # Entry point
-├── copilot-integration/ # Microsoft Copilot Studio
-│   ├── openapi/         # API specifications
-│   └── security/        # Auth configuration
-├── .github/workflows/   # CI/CD pipelines
-├── Dockerfile           # Container definition
-└── setup-azure.ps1      # Azure setup script
+```powershell
+.\scripts\init-agent.ps1 -AgentName "AG1" -Template "understanding"
+.\scripts\init-agent.ps1 -AgentName "AG2" -Template "orchestration"
+.\scripts\init-agent.ps1 -AgentName "AG3" -Template "reporting"
 ```
 
-## Tech Stack
+## 📁 Project Structure
 
-- **Frontend:** React 18, TypeScript, Vite
-- **Styling:** Tailwind CSS
-- **AI:** Google Generative AI (@google/genai)
-- **IDE:** Monaco Editor
-- **Terminal:** XTerm.js
-- **Charts:** Chart.js, Recharts
-- **Deployment:** Docker, Azure Web Apps, GitHub Actions
-
-## Environment Variables
-
-Create `.env` file (for local development):
-
-```env
-VITE_GEMINI_API_KEY=your-api-key-here
-VITE_API_URL=http://localhost:3000
+```
+cometx/
+├── .github/
+│   ├── workflows/
+│   │   ├── security-ci.yml      # CodeQL + Trivy scans
+│   │   └── azure-deploy.yml     # OIDC deployment
+│   └── copilot-instructions.md  # AI agent guidelines
+├── agents/
+│   ├── AG1/                     # Understanding agent
+│   ├── AG2/                     # Orchestration agent
+│   └── AG3/                     # Reporting agent
+├── artifacts/
+│   └── examples/                # Sample JSON outputs
+├── flows/                       # PAD flow definitions
+├── scripts/
+│   ├── init-agent.ps1          # Agent scaffolding
+│   └── run-pad.ps1             # PAD flow runner
+├── src/                         # Core application code
+├── tests/                       # Test suites
+├── README.md
+└── SECURITY.md
 ```
 
-## Scripts
+## 🔐 Security
 
-```json
-{
-  "dev": "vite",              # Development server
-  "build": "tsc && vite build", # Production build
-  "preview": "vite preview"     # Preview build
-}
+| Policy | Implementation |
+|--------|----------------|
+| Authentication | OIDC with Azure (no long-lived secrets) |
+| Secrets | Azure Key Vault only |
+| Scans | CodeQL + Trivy (fail on CRITICAL) |
+| Permissions | Least-privilege (`contents: read`) |
+
+See [SECURITY.md](SECURITY.md) for full policy.
+
+## 🤖 Agent Communication
+
+Agents communicate via JSON artifacts (not HTTP/Queue):
+
+```
+artifacts/
+├── ag1-2025-12-21T14-30-00Z-context.json
+├── ag2-2025-12-21T14-30-05Z-tasks.json
+└── ag3-2025-12-21T14-30-10Z-report.json
 ```
 
-## Docker
+Pattern: `ag<N>-<ISO-timestamp>-<type>.json`
 
-```bash
-# Build image
-docker build -t gratech-cometx .
+## ☁️ Azure Resources
 
-# Run container
-docker run -p 8080:8080 gratech-cometx
+Naming convention: `cometx-<service>-<env>`
 
-# Open in browser
-open http://localhost:8080
-```
+| Resource | Dev | Prod |
+|----------|-----|------|
+| Key Vault | `cometx-kv-dev` | `cometx-kv-prod` |
+| Storage | `cometxstgdev` | `cometxstgprod` |
+| VM | `cometx-vm-dev` | `cometx-vm-prod` |
 
-## Contributing
+## 📄 License
 
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing`)
-5. Open Pull Request
-
-## License
-
-© 2024 GraTech AI. All rights reserved.
-
-## Links
-
-- 🌐 Website: https://gratech.sa
-- 📧 Email: support@gratech.sa
-- 📦 GitHub: https://github.com/gratech-sa/gratech-cometx
-
----
-
-**Built with ❤️ by GraTech AI Team**
+MIT © 2025 Comet X Team

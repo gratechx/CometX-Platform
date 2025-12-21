@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>هوية سيادية — Comet X Ultimate v4</title>
+<meta name="description" content="هوية سيادية لسليمان نزال الشمري (Sovereign AI Architect) ومنصة Comet X Ultimate v4" />
+<meta property="og:title" content="هوية سيادية — Comet X" />
+<meta name="theme-color" content="#0f172a" />
+<style>
+  :root{
+    --bg:#0b1020; --panel:#0f172a; --card:#131c31; --muted:#8aa0c7;
+    --text:#e6eefc; --accent:#4f9cff; --accent-2:#22d3ee; --ok:#22c55e; --warn:#f59e0b;
+    --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Segoe UI", Tahoma, system-ui, "Noto Kufi Arabic", sans-serif;
+  }
+  [data-theme="light"]{
+    --bg:#f7f9fc; --panel:#ffffff; --card:#ffffff; --muted:#5b6b86; --text:#0b1020;
+    --accent:#1d4ed8; --accent-2:#06b6d4;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font:16px/1.7 var(--sans);
+    color:var(--text); background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(34,211,238,.12), transparent),
+      radial-gradient(900px 500px at 120% 10%, rgba(79,156,255,.10), transparent),
+      linear-gradient(180deg, var(--bg) 0%, #070b18 100%);
+    min-height:100vh;
+  }
+  .container{max-width:1100px; margin:0 auto; padding:24px}
+  header{
+    position:sticky; top:0; z-index:1000; backdrop-filter:blur(10px);
+    background:linear-gradient(180deg, rgba(15,23,42,.85), rgba(15,23,42,.35));
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  header .bar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .logo{
+    width:40px; height:40px; border-radius:12px; display:grid; place-items:center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: var(--shadow); color:#fff; font-weight:700; font-size:14px;
+  }
+  .actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  button, .btn, select{
+    border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06);
+    color:var(--text); padding:8px 14px; border-radius:10px; cursor:pointer;
+    transition:.2s; font-weight:600; font-size:13px;
+  }
+  button:hover, .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.12)}
+  .btn-primary{background:linear-gradient(135deg, var(--accent), var(--accent-2)); border-color:transparent; color:#fff}
+  .chip{font-size:11px; opacity:.85; padding:4px 10px; border-radius:20px; background:rgba(79,156,255,.15); border:1px solid rgba(79,156,255,.3)}
+  .hero{
+    margin:24px 0; padding:32px;
+    border-radius:var(--radius);
+    background:
+      radial-gradient(800px 400px at 0% 0%, rgba(79,156,255,.12), transparent),
+      linear-gradient(180deg, var(--panel), rgba(19,28,49,.65));
+    box-shadow: var(--shadow); border:1px solid rgba(255,255,255,.08);
+  }
+  .hero h1{margin:0 0 8px; font-size:28px}
+  .hero p{margin:0; color:var(--muted); font-size:18px}
+  .grid{display:grid; gap:20px; grid-template-columns:1fr}
+  @media (min-width: 900px){ .grid{grid-template-columns: 1.3fr .7fr} }
+  .card{
+    background:var(--card); border:1px solid rgba(255,255,255,.08);
+    border-radius:var(--radius); padding:20px; box-shadow: var(--shadow);
+  }
+  .card h2{margin:0 0 14px; font-size:20px; border-bottom:1px solid rgba(255,255,255,.08); padding-bottom:10px}
+  .list{margin:0; padding:0 1.2rem; line-height:2}
+  .kv{display:grid; grid-template-columns: 140px 1fr; gap:8px 16px; font-size:15px}
+  code, pre{font-family:var(--mono); background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08)}
+  code{padding:2px 8px; border-radius:6px; font-size:13px}
+  pre{padding:14px; border-radius:12px; overflow:auto; font-size:13px; line-height:1.5}
+  .toc{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+  .toc a{color:var(--accent); text-decoration:none; background:rgba(79,156,255,.1); padding:6px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.1); font-size:13px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)}
+  footer{opacity:.8; margin:32px 0 20px; font-size:13px; text-align:center; color:var(--muted)}
+  .sep{height:1px; background:linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); margin:20px 0}
+  .pill{display:inline-block; padding:3px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); font-size:12px; margin-inline-end:8px}
+  .muted{color:var(--muted)}
+  .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  .kpis{display:grid; grid-template-columns: repeat(3, 1fr); gap:14px}
+  .kpi{padding:16px; border-radius:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); text-align:center}
+  .kpi .num{font-size:28px; font-weight:800; color:var(--accent)}
+  .kpi .label{font-size:12px; color:var(--muted); margin-top:4px}
+  .svg-wrap{background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:16px; overflow:auto; margin:16px 0}
+  a{color:var(--accent)}
+  select{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23e6eefc'%3E%3Cpath d='M6 8L2 4h8z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:left 10px center; padding-left:28px}
+  [dir="ltr"] select{background-position:right 10px center; padding-left:14px; padding-right:28px}
+</style>
+</head>
+<body>
+<header>
+  <div class="container bar">
+    <div class="brand">
+      <div class="logo">CX</div>
+      <div>
+        <div class="row"><strong data-i18n="brand.title">Comet X Ultimate v4</strong><span class="chip">Sovereign AI</span></div>
+        <div class="muted" style="font-size:12px" data-i18n="brand.subtitle">منصة وكلاء ذكاء بالعربي + PAD + Azure + OIDC</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="langBtn" title="Language">العربية</button>
+      <button id="themeBtn" title="Theme">🌙</button>
+      <select id="formatSel" title="Format">
+        <option value="xlsx">XLSX</option>
+        <option value="csv">CSV</option>
+        <option value="pdf">PDF</option>
+        <option value="json">JSON</option>
+      </select>
+      <select id="regionSel" title="Region">
+        <option value="SA">🇸🇦 SA</option>
+        <option value="AE">🇦🇪 AE</option>
+        <option value="KW">🇰🇼 KW</option>
+        <option value="ALL">🌍 ALL</option>
+      </select>
+      <a href="#" id="padQuickLink" class="btn btn-primary" data-i18n="btn.openpadQuick">⚡ تشغيل فوري</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1 data-i18n="hero.title">هوية سيادية — Sovereign AI Identity</h1>
+    <p data-i18n="hero.subtitle">"أنا لا أستخدم الذكاء الاصطناعي، أنا أُهندسُه."</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="toc">
+        <a href="#identity" data-i18n="toc.identity">الهوية</a>
+        <a href="#sovereign" data-i18n="toc.sovereign">المبادئ</a>
+        <a href="#cometx" data-i18n="toc.cometx">Comet‑X</a>
+        <a href="#quickstart" data-i18n="toc.quickstart">بدء سريع</a>
+        <a href="#xpolicy" data-i18n="toc.xpolicy">سياسات X</a>
+        <a href="#kpis" data-i18n="toc.kpis">إنجازات</a>
+      </div>
+
+      <h2 id="identity" data-i18n="identity.title">من أنا؟</h2>
+      <div class="kv">
+        <div data-i18n="identity.name.k">الاسم</div><div data-i18n="identity.name.v">سليمان نزال الشمري</div>
+        <div data-i18n="identity.role.k">الدور</div><div data-i18n="identity.role.v">مهندس نظم ذكاء اصطناعي سيادي</div>
+        <div>GitHub</div><div><a href="https://github.com/Grar00t" target="_blank">Grar00t</a></div>
+        <div>X</div><div><a href="https://x.com/CometXApp" target="_blank">@CometXApp</a></div>
+        <div data-i18n="identity.tag.k">الشعار</div><div data-i18n="identity.tag.v">أنا لا أستخدم AI، أنا أُهندسُه.</div>
+      </div>
+
+      <div class="sep"></div>
+      <h2 id="sovereign" data-i18n="sovereign.title">المبادئ السيادية</h2>
+      <ul class="list">
+        <li data-i18n="sovereign.p1"><strong>استقلالية:</strong> PAD محليًا، Azure مع OIDC، بلا أسرار ثابتة.</li>
+        <li data-i18n="sovereign.p2"><strong>أمن صفري:</strong> RBAC دقيق، Key Vault، تشفير شامل.</li>
+        <li data-i18n="sovereign.p3"><strong>أتمتة كاملة:</strong> PowerShell + AzCopy + وكلاء AG1/AG2/AG3.</li>
+        <li data-i18n="sovereign.p4"><strong>توثيق حي:</strong> copilot-instructions.md محدّثة دائمًا.</li>
+      </ul>
+
+      <div class="sep"></div>
+      <h2 id="cometx" data-i18n="cometx.title">Comet‑X باختصار</h2>
+      <p data-i18n="cometx.desc">منصة وكلاء ذكاء بالعربي: AG1 (فهم)، AG2 (تنفيذ PAD)، AG3 (تحقق/نشر). تكامل Azure + GitHub Actions OIDC + أمان CodeQL/Trivy.</p>
+      <ul class="list">
+        <li><span class="pill">AG1</span> <span data-i18n="cometx.ag1">فهم الأوامر واستخراج المعلمات</span></li>
+        <li><span class="pill">AG2</span> <span data-i18n="cometx.ag2">خطة التنفيذ وتشغيل PAD</span></li>
+        <li><span class="pill">AG3</span> <span data-i18n="cometx.ag3">تحقق + بريد/نشر X</span></li>
+      </ul>
+
+      <!-- SVG Flow Diagram -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 800 120" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <style>.bx{fill:#1b2a4a;stroke:#4f9cff;stroke-width:1.5;rx:8}.tx{fill:#e6eefc;font:600 11px sans-serif;text-anchor:middle}.arrow{stroke:#4f9cff;stroke-width:2;marker-end:url(#arr)}</style>
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f9cff"/></marker></defs>
+          <rect class="bx" x="10" y="40" width="100" height="40"/><text class="tx" x="60" y="64">أمر بالعربي</text>
+          <rect class="bx" x="140" y="40" width="100" height="40"/><text class="tx" x="190" y="64">AG1: فهم</text>
+          <rect class="bx" x="270" y="40" width="120" height="40"/><text class="tx" x="330" y="64">AG2 + PAD</text>
+          <rect class="bx" x="420" y="40" width="100" height="40"/><text class="tx" x="470" y="64">Azure Storage</text>
+          <rect class="bx" x="550" y="40" width="100" height="40"/><text class="tx" x="600" y="64">AG3: تحقق</text>
+          <rect class="bx" x="680" y="40" width="100" height="40"/><text class="tx" x="730" y="64">Email / X</text>
+          <line class="arrow" x1="110" y1="60" x2="138" y2="60"/>
+          <line class="arrow" x1="240" y1="60" x2="268" y2="60"/>
+          <line class="arrow" x1="390" y1="60" x2="418" y2="60"/>
+          <line class="arrow" x1="520" y1="60" x2="548" y2="60"/>
+          <line class="arrow" x1="650" y1="60" x2="678" y2="60"/>
+        </svg>
+      </div>
+
+      <div class="sep"></div>
+      <h2 id="quickstart" data-i18n="quick.title">بدء سريع</h2>
+      <pre><code># تشغيل PAD Flow + رفع تلقائي
+.\scripts\run-pad.ps1 `
+  -WorkflowName "flow-report-export" `
+  -Lang auto `
+  -ArtifactGlob "artifacts/reports/*.xlsx" `
+  -UploadToAzure `
+  -StorageAccountName "cometxstgprod"
+
+# نشر إلى X
+.\scripts\x-publish.ps1 -PayloadPath ".\artifacts\social\payload.json"</code></pre>
+      <div class="row">
+        <button onclick="copyPrev(this)" data-i18n="btn.copy">📋 نسخ</button>
+        <button onclick="window.print()" data-i18n="btn.print">🖨️ طباعة</button>
+      </div>
+
+      <div class="sep"></div>
+      <h2 id="xpolicy" data-i18n="x.title">سياسات النشر على X</h2>
+      <ul class="list">
+        <li data-i18n="x.gate"><strong>بوابة AG3:</strong> لا نشر إلا بعد التحقق.</li>
+        <li data-i18n="x.rate"><strong>حد النشر:</strong> 1–2 منشور/يوم.</li>
+        <li data-i18n="x.tags"><strong>وسوم:</strong> #CometX #GraTechAI #SovereignAI</li>
+        <li data-i18n="x.approval"><strong>موافقة:</strong> المحتوى الحساس يحتاج موافقة بشرية.</li>
+      </ul>
+      <pre><code>{
+  "x_policy": {
+    "max_posts_per_day": 2,
+    "hashtags": ["#CometX","#GraTechAI","#SovereignAI"],
+    "require_human_approval_for_sensitive": true
+  }
+}</code></pre>
+
+      <div class="sep"></div>
+      <h2 id="kpis" data-i18n="kpis.title">إنجازات</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="num" data-kpi="flows">2</div><div class="label" data-i18n="kpis.flows">PAD Flows</div></div>
+        <div class="kpi"><div class="num" data-kpi="reports">18</div><div class="label" data-i18n="kpis.reports">تقارير</div></div>
+        <div class="kpi"><div class="num" data-kpi="security">42</div><div class="label" data-i18n="kpis.security">فحوص أمنية</div></div>
+      </div>
+      <p class="muted"><span data-i18n="misc.updated">آخر تحديث</span>: <span id="updated"></span></p>
+    </section>
+
+    <aside class="card">
+      <h2 data-i18n="side.title">روابط سريعة</h2>
+      <ul class="list">
+        <li><a href="https://github.com/Grar00t" target="_blank">GitHub: Grar00t</a></li>
+        <li><a href="https://x.com/CometXApp" target="_blank">X: @CometXApp</a></li>
+        <li><a href="#cometx">تفاصيل Comet‑X</a></li>
+      </ul>
+      <div class="sep"></div>
+      <h2 data-i18n="side.checks">فحوص</h2>
+      <ul class="list">
+        <li class="ok">✅ PAD + Premium</li>
+        <li class="ok">✅ AzCopy في PATH</li>
+        <li class="ok">✅ OIDC مفعّل</li>
+      </ul>
+      <div class="sep"></div>
+      <h2 data-i18n="side.principles">مبادئ</h2>
+      <ul class="list">
+        <li>استقلالية الأدوات</li>
+        <li>أمن Zero‑Trust</li>
+        <li>أتمتة قابلة للتدقيق</li>
+      </ul>
+    </aside>
+  </div>
+  <footer>© <span id="year"></span> Comet X — GraTech • <span class="muted">Sovereign AI</span></footer>
+</main>
+
+<script>
+const dict = {
+  ar: {
+    "brand.title":"Comet X Ultimate v4","brand.subtitle":"منصة وكلاء ذكاء بالعربي + PAD + Azure + OIDC",
+    "hero.title":"هوية سيادية — Sovereign AI Identity","hero.subtitle":"\"أنا لا أستخدم الذكاء الاصطناعي، أنا أُهندسُه.\"",
+    "toc.identity":"الهوية","toc.sovereign":"المبادئ","toc.cometx":"Comet‑X","toc.quickstart":"بدء سريع","toc.xpolicy":"سياسات X","toc.kpis":"إنجازات",
+    "identity.title":"من أنا؟","identity.name.k":"الاسم","identity.name.v":"سليمان نزال الشمري",
+    "identity.role.k":"الدور","identity.role.v":"مهندس نظم ذكاء اصطناعي سيادي",
+    "identity.tag.k":"الشعار","identity.tag.v":"أنا لا أستخدم AI، أنا أُهندسُه.",
+    "sovereign.title":"المبادئ السيادية",
+    "sovereign.p1":"استقلالية: PAD محليًا، Azure مع OIDC، بلا أسرار ثابتة.",
+    "sovereign.p2":"أمن صفري: RBAC دقيق، Key Vault، تشفير شامل.",
+    "sovereign.p3":"أتمتة كاملة: PowerShell + AzCopy + وكلاء AG1/AG2/AG3.",
+    "sovereign.p4":"توثيق حي: copilot-instructions.md محدّثة دائمًا.",
+    "cometx.title":"Comet‑X باختصار",
+    "cometx.desc":"منصة وكلاء ذكاء بالعربي: AG1 (فهم)، AG2 (تنفيذ PAD)، AG3 (تحقق/نشر). تكامل Azure + GitHub Actions OIDC + أمان CodeQL/Trivy.",
+    "cometx.ag1":"فهم الأوامر واستخراج المعلمات","cometx.ag2":"خطة التنفيذ وتشغيل PAD","cometx.ag3":"تحقق + بريد/نشر X",
+    "quick.title":"بدء سريع","btn.copy":"📋 نسخ","btn.print":"🖨️ طباعة","btn.openpadQuick":"⚡ تشغيل فوري",
+    "x.title":"سياسات النشر على X","x.gate":"بوابة AG3: لا نشر إلا بعد التحقق.",
+    "x.rate":"حد النشر: 1–2 منشور/يوم.","x.tags":"وسوم: #CometX #GraTechAI #SovereignAI",
+    "x.approval":"موافقة: المحتوى الحساس يحتاج موافقة بشرية.",
+    "kpis.title":"إنجازات","kpis.flows":"PAD Flows","kpis.reports":"تقارير","kpis.security":"فحوص أمنية",
+    "misc.updated":"آخر تحديث","side.title":"روابط سريعة","side.checks":"فحوص","side.principles":"مبادئ"
+  },
+  en: {
+    "brand.title":"Comet X Ultimate v4","brand.subtitle":"Arabic AI agents + PAD + Azure + OIDC",
+    "hero.title":"Sovereign AI Identity","hero.subtitle":"\"I don't use AI; I engineer it.\"",
+    "toc.identity":"Identity","toc.sovereign":"Principles","toc.cometx":"Comet‑X","toc.quickstart":"Quickstart","toc.xpolicy":"X Policy","toc.kpis":"Achievements",
+    "identity.title":"Who am I?","identity.name.k":"Name","identity.name.v":"Suliman Nazal Alshammari",
+    "identity.role.k":"Role","identity.role.v":"Sovereign AI Architect",
+    "identity.tag.k":"Tagline","identity.tag.v":"I don't use AI; I engineer it.",
+    "sovereign.title":"Sovereign Principles",
+    "sovereign.p1":"Independence: local PAD, Azure with OIDC, no static secrets.",
+    "sovereign.p2":"Zero-trust: precise RBAC, Key Vault, end-to-end encryption.",
+    "sovereign.p3":"Full automation: PowerShell + AzCopy + AG1/AG2/AG3 agents.",
+    "sovereign.p4":"Living docs: copilot-instructions.md always up to date.",
+    "cometx.title":"Comet‑X in brief",
+    "cometx.desc":"Arabic AI agent platform: AG1 (understand), AG2 (execute PAD), AG3 (verify/publish). Azure + GitHub Actions OIDC + CodeQL/Trivy security.",
+    "cometx.ag1":"Intent understanding & parameter extraction","cometx.ag2":"Execution plan & PAD runs","cometx.ag3":"Validation + email/X posting",
+    "quick.title":"Quickstart","btn.copy":"📋 Copy","btn.print":"🖨️ Print","btn.openpadQuick":"⚡ Run now",
+    "x.title":"X Publishing Policy","x.gate":"AG3 gate: publish only after validation.",
+    "x.rate":"Posting limit: 1–2 posts/day.","x.tags":"Hashtags: #CometX #GraTechAI #SovereignAI",
+    "x.approval":"Approval: sensitive content requires human approval.",
+    "kpis.title":"Achievements","kpis.flows":"PAD Flows","kpis.reports":"Reports","kpis.security":"Security scans",
+    "misc.updated":"Last updated","side.title":"Quick links","side.checks":"Checks","side.principles":"Principles"
+  }
+};
+
+const $ = s => document.querySelector(s);
+let currentLang = localStorage.getItem("cx_lang") || (navigator.language||'ar').slice(0,2);
+if (!['ar','en'].includes(currentLang)) currentLang = 'ar';
+
+function applyLang(lang){
+  currentLang = lang;
+  const d = dict[lang] || dict.ar;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if(d[k]) el.textContent = d[k];
+  });
+  $("#langBtn").textContent = lang==='ar' ? 'العربية' : 'English';
+  localStorage.setItem("cx_lang", lang);
+  setPadQuickLink();
+}
+
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  $("#themeBtn").textContent = theme==='light' ? '☀️' : '🌙';
+  localStorage.setItem("cx_theme", theme);
+}
+
+function setPadQuickLink(){
+  const a = $("#padQuickLink");
+  const fmt = $("#formatSel").value;
+  const region = $("#regionSel").value;
+  const today = new Date().toISOString().slice(0,10);
+  const args = JSON.stringify({ date: today, format: fmt, region: region });
+  const href = "ms-powerautomate:/console/flow/run?workflowName=" 
+    + encodeURIComponent("flow-report-export") 
+    + "&inputArguments=" + encodeURIComponent(args);
+  a.setAttribute("href", href);
+}
+
+function copyPrev(btn){
+  const pre = btn.closest('.card')?.querySelector('pre');
+  if(!pre) return;
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = orig, 1200);
+  });
+}
+
+// Initialize
+$("#langBtn").addEventListener("click", () => applyLang(currentLang==='ar' ? 'en' : 'ar'));
+$("#themeBtn").addEventListener("click", () => {
+  const curr = localStorage.getItem("cx_theme") || 'dark';
+  applyTheme(curr==='dark' ? 'light' : 'dark');
+});
+$("#formatSel").addEventListener("change", setPadQuickLink);
+$("#regionSel").addEventListener("change", setPadQuickLink);
+
+applyLang(currentLang);
+applyTheme(localStorage.getItem("cx_theme") || 'dark');
+$("#year").textContent = new Date().getFullYear();
+$("#updated").textContent = new Date().toLocaleString();
+
+// Animate KPIs
+document.querySelectorAll("[data-kpi]").forEach(el => {
+  const target = parseInt(el.textContent);
+  let v = 0;
+  const step = Math.max(1, Math.round(target/30));
+  const itv = setInterval(() => {
+    v += step;
+    el.textContent = v >= target ? target : v;
+    if(v >= target) clearInterval(itv);
+  }, 30);
+});
+</script>
+</body>
+</html>

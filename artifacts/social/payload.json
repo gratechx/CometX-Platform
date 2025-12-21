@@ -1,0 +1,15 @@
+{
+  "text": "🚀 Comet X Ultimate v4 — منصة وكلاء ذكاء اصطناعي بالعربي! تكامل PAD + Azure + OIDC لأتمتة سيادية.",
+  "hashtags": ["#CometX", "#GraTechAI", "#SovereignAI", "#AI_بالعربي"],
+  "x_policy": {
+    "max_posts_per_day": 2,
+    "require_human_approval_for_sensitive": true
+  },
+  "required_artifact": "artifacts/examples/ag3-example-report.json",
+  "human_approved": false,
+  "metadata": {
+    "created_by": "AG3",
+    "created_at": "2025-01-01T00:00:00Z",
+    "campaign": "sovereign-ai-launch"
+  }
+}

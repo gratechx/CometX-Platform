@@ -43,13 +43,13 @@ New-Item -ItemType Directory -Path "$agentPath\tests" -Force | Out-Null
 $agentCode = switch ($Template) {
     "understanding" {
 @"
-# ${AgentName} - Understanding Agent
+# $AgentName - Understanding Agent
 # Responsibility: Parse input, extract context, identify intent
 
 import json
 from datetime import datetime, timezone
 
-class ${AgentName}:
+class $AgentName:
     def __init__(self):
         self.version = "1.0.0"
         self.next_agent = "AG2"
@@ -59,7 +59,7 @@ class ${AgentName}:
         timestamp = datetime.now(timezone.utc).isoformat()
         
         result = {
-            "agent": "${AgentName}",
+            "agent": "$AgentName",
             "version": self.version,
             "timestamp": timestamp,
             "task": "ParseUserInput",
@@ -84,7 +84,7 @@ class ${AgentName}:
         return {}
 
 if __name__ == "__main__":
-    agent = ${AgentName}()
+    agent = $AgentName()
     sample_input = {"source": "CLI", "raw": "Test input"}
     result = agent.process(sample_input)
     print(json.dumps(result, indent=2))
@@ -92,13 +92,13 @@ if __name__ == "__main__":
     }
     "orchestration" {
 @"
-# ${AgentName} - Orchestration Agent
+# $AgentName - Orchestration Agent
 # Responsibility: Route tasks, coordinate agents, manage workflow
 
 import json
 from datetime import datetime, timezone
 
-class ${AgentName}:
+class $AgentName:
     def __init__(self):
         self.version = "1.0.0"
         self.next_agent = "AG3"
@@ -113,7 +113,7 @@ class ${AgentName}:
         tasks = self._plan_tasks(ag1_output)
         
         result = {
-            "agent": "${AgentName}",
+            "agent": "$AgentName",
             "version": self.version,
             "timestamp": timestamp,
             "task": "OrchestrateTasks",
@@ -130,19 +130,19 @@ class ${AgentName}:
         return []
 
 if __name__ == "__main__":
-    agent = ${AgentName}()
+    agent = $AgentName()
     print(f"{agent.__class__.__name__} v{agent.version} ready")
 "@
     }
     "reporting" {
 @"
-# ${AgentName} - Reporting Agent
+# $AgentName - Reporting Agent
 # Responsibility: Format output, notify channels, deliver results
 
 import json
 from datetime import datetime, timezone
 
-class ${AgentName}:
+class $AgentName:
     def __init__(self):
         self.version = "1.0.0"
         self.next_agent = None  # Terminal agent
@@ -157,7 +157,7 @@ class ${AgentName}:
         delivery = self._deliver(ag2_output)
         
         result = {
-            "agent": "${AgentName}",
+            "agent": "$AgentName",
             "version": self.version,
             "timestamp": timestamp,
             "task": "DeliverReport",
@@ -174,7 +174,7 @@ class ${AgentName}:
         return {"channels": []}
 
 if __name__ == "__main__":
-    agent = ${AgentName}()
+    agent = $AgentName()
     print(f"{agent.__class__.__name__} v{agent.version} ready")
 "@
     }
@@ -183,19 +183,19 @@ if __name__ == "__main__":
 Set-Content -Path "$agentPath\src\agent.py" -Value $agentCode -Encoding UTF8
 
 # Create __init__.py
-Set-Content -Path "$agentPath\src\__init__.py" -Value "from .agent import ${AgentName}" -Encoding UTF8
+Set-Content -Path "$agentPath\src\__init__.py" -Value "from .agent import $AgentName" -Encoding UTF8
 
 # Create test file
 $testCode = @"
 import pytest
-from src.agent import ${AgentName}
+from src.agent import $AgentName
 
 def test_agent_init():
-    agent = ${AgentName}()
+    agent = $AgentName()
     assert agent.version == "1.0.0"
 
 def test_agent_process():
-    agent = ${AgentName}()
+    agent = $AgentName()
     # TODO: Add actual test cases
     pass
 "@
@@ -203,22 +203,22 @@ Set-Content -Path "$agentPath\tests\test_agent.py" -Value $testCode -Encoding UT
 
 # Create README
 $readme = @"
-# ${AgentName}
+# $AgentName
 
 ## Role
 $Template agent in the Comet X pipeline.
 
 ## Usage
 ``````python
-from agents.${AgentName}.src import ${AgentName}
+from agents.$AgentName.src import $AgentName
 
-agent = ${AgentName}()
+agent = $AgentName()
 result = agent.process(input_data)
 ``````
 
 ## Tests
 ``````bash
-pytest agents/${AgentName}/tests/
+pytest agents/$AgentName/tests/
 ``````
 "@
 Set-Content -Path "$agentPath\README.md" -Value $readme -Encoding UTF8
@@ -226,9 +226,6 @@ Set-Content -Path "$agentPath\README.md" -Value $readme -Encoding UTF8
 Write-Host "Agent '$AgentName' created successfully at: $agentPath" -ForegroundColor Green
 Write-Host "Structure:" -ForegroundColor Yellow
 Get-ChildItem -Path $agentPath -Recurse | ForEach-Object {
-    $depth = ($_.FullName -replace [regex]::Escape($agentPath), '').Split([IO.Path]::DirectorySeparatorChar).Count - 1
-    if ($depth -ge 0) {
-        $indent = "  " * $depth
-        Write-Host "$indent$($_.Name)"
-    }
+    $indent = "  " * ($_.FullName.Split('\').Count - $agentPath.Split('\').Count)
+    Write-Host "$indent$($_.Name)"
 }

@@ -8,6 +8,7 @@ import {
   Moon,
   Sun,
   X,
+  Globe,
 } from 'lucide-react';
 import { useChatStore } from '@/store/chatStore';
 import { cn, truncateText } from '@/lib/utils';
@@ -16,6 +17,14 @@ interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
 }
+
+// Time group labels by language
+const getTimeLabels = (lang: string) => ({
+  today: lang === 'ar' ? 'اليوم' : 'Today',
+  yesterday: lang === 'ar' ? 'أمس' : 'Yesterday',
+  thisWeek: lang === 'ar' ? 'هذا الأسبوع' : 'This Week',
+  older: lang === 'ar' ? 'سابقاً' : 'Older',
+});
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -31,6 +40,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     updateSettings,
     setSettingsOpen,
   } = useChatStore();
+
+  const isArabic = settings.language === 'ar';
+  const timeLabels = getTimeLabels(settings.language);
 
   // Filter conversations by search
   const filteredConversations = conversations.filter(
@@ -50,13 +62,13 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
     let group: string;
     if (date.toDateString() === today.toDateString()) {
-      group = 'اليوم';
+      group = timeLabels.today;
     } else if (date.toDateString() === yesterday.toDateString()) {
-      group = 'أمس';
+      group = timeLabels.yesterday;
     } else if (date > weekAgo) {
-      group = 'هذا الأسبوع';
+      group = timeLabels.thisWeek;
     } else {
-      group = 'سابقاً';
+      group = timeLabels.older;
     }
 
     if (!groups[group]) groups[group] = [];
@@ -80,7 +92,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   const handleDeleteConversation = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm('هل أنت متأكد من حذف هذه المحادثة؟')) {
+    const confirmMsg = isArabic 
+      ? 'هل أنت متأكد من حذف هذه المحادثة؟' 
+      : 'Are you sure you want to delete this conversation?';
+    if (confirm(confirmMsg)) {
       deleteConversation(id);
     }
   };
@@ -88,6 +103,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const toggleTheme = () => {
     const newTheme = settings.theme === 'dark' ? 'light' : 'dark';
     updateSettings({ theme: newTheme });
+  };
+
+  const toggleLanguage = () => {
+    const newLang = settings.language === 'ar' ? 'en' : 'ar';
+    updateSettings({ language: newLang });
+    // Update document direction
+    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = newLang;
   };
 
   return (
@@ -103,18 +126,19 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed md:relative inset-y-0 right-0 z-50 w-80 bg-white dark:bg-surface-950 border-l border-surface-200 dark:border-surface-800 flex flex-col transition-transform duration-300",
-          isOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"
+          "fixed md:relative inset-y-0 z-50 w-80 bg-white dark:bg-surface-950 border-l border-surface-200 dark:border-surface-800 flex flex-col transition-transform duration-300",
+          isArabic ? "right-0" : "left-0 border-l-0 border-r",
+          isOpen ? "translate-x-0" : isArabic ? "translate-x-full md:translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
         {/* Header */}
         <div className="p-4 border-b border-surface-200 dark:border-surface-800">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-brand-500 to-brand-700 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">G</span>
+              <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-sm">N</span>
               </div>
-              <span className="font-bold text-lg gradient-text">GraTech AI</span>
+              <span className="font-bold text-lg bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">NexusAI</span>
             </div>
             <button
               onClick={onClose}
@@ -127,21 +151,24 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* New Chat Button */}
           <button
             onClick={handleNewChat}
-            className="w-full btn-primary flex items-center justify-center gap-2"
+            className="w-full btn-primary flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700"
           >
             <Plus className="w-5 h-5" />
-            <span>محادثة جديدة</span>
+            <span>{isArabic ? 'محادثة جديدة' : 'New Chat'}</span>
           </button>
 
           {/* Search */}
           <div className="relative mt-3">
-            <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400" />
+            <Search className={cn(
+              "absolute top-1/2 -translate-y-1/2 w-4 h-4 text-surface-400",
+              isArabic ? "right-3" : "left-3"
+            )} />
             <input
               type="text"
-              placeholder="بحث في المحادثات..."
+              placeholder={isArabic ? 'بحث في المحادثات...' : 'Search conversations...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="input-field pr-10 py-2 text-sm"
+              className={cn("input-field py-2 text-sm", isArabic ? "pr-10" : "pl-10")}
             />
           </div>
         </div>
@@ -160,9 +187,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   onMouseEnter={() => setHoveredId(conv.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   className={cn(
-                    "w-full flex items-center gap-3 p-3 rounded-xl text-right transition-all group/item",
+                    "w-full flex items-center gap-3 p-3 rounded-xl transition-all group/item",
+                    isArabic ? "text-right" : "text-left",
                     conv.id === currentConversationId
-                      ? "bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300"
+                      ? "bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300"
                       : "hover:bg-surface-100 dark:hover:bg-surface-900"
                   )}
                 >
@@ -172,7 +200,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                       {truncateText(conv.title, 30)}
                     </p>
                     <p className="text-xs text-surface-400 mt-0.5">
-                      {conv.messages.length} رسائل
+                      {conv.messages.length} {isArabic ? 'رسائل' : 'messages'}
                     </p>
                   </div>
 
@@ -196,8 +224,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {filteredConversations.length === 0 && (
             <div className="text-center py-8 text-surface-400">
               <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>لا توجد محادثات</p>
-              <p className="text-sm mt-1">ابدأ محادثة جديدة!</p>
+              <p>{isArabic ? 'لا توجد محادثات' : 'No conversations'}</p>
+              <p className="text-sm mt-1">{isArabic ? 'ابدأ محادثة جديدة!' : 'Start a new chat!'}</p>
             </div>
           )}
         </div>
@@ -210,20 +238,34 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               className="btn-ghost flex items-center gap-2 text-sm"
             >
               <Settings className="w-4 h-4" />
-              <span>الإعدادات</span>
+              <span>{isArabic ? 'الإعدادات' : 'Settings'}</span>
             </button>
 
-            <button
-              onClick={toggleTheme}
-              className="btn-ghost p-2 rounded-lg"
-              title={settings.theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
-            >
-              {settings.theme === 'dark' ? (
-                <Sun className="w-5 h-5" />
-              ) : (
-                <Moon className="w-5 h-5" />
-              )}
-            </button>
+            <div className="flex items-center gap-1">
+              {/* Language Toggle */}
+              <button
+                onClick={toggleLanguage}
+                className="btn-ghost p-2 rounded-lg"
+                title={isArabic ? 'Switch to English' : 'التبديل للعربية'}
+              >
+                <Globe className="w-5 h-5" />
+              </button>
+
+              {/* Theme Toggle */}
+              <button
+                onClick={toggleTheme}
+                className="btn-ghost p-2 rounded-lg"
+                title={settings.theme === 'dark' 
+                  ? (isArabic ? 'الوضع الفاتح' : 'Light Mode')
+                  : (isArabic ? 'الوضع الداكن' : 'Dark Mode')}
+              >
+                {settings.theme === 'dark' ? (
+                  <Sun className="w-5 h-5" />
+                ) : (
+                  <Moon className="w-5 h-5" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </aside>

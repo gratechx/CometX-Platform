@@ -57,7 +57,7 @@ export type ModelCapability =
 
 export interface Settings {
   theme: 'light' | 'dark' | 'system';
-  language: 'ar' | 'en';
+  language: 'ar' | 'en' | 'fr' | 'es' | 'de';
   defaultModel: string;
   streamingEnabled: boolean;
   soundEnabled: boolean;

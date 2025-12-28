@@ -70,10 +70,13 @@ export default function App() {
       content: m.content,
     }));
 
-    // Add system prompt for Arabic
+    // Multi-language system prompt
+    const isArabic = settings.language === 'ar';
     const systemPrompt = {
       role: 'system' as const,
-      content: `أنت مساعد ذكي احترافي يتحدث العربية بطلاقة. أجب بوضوح ودقة، واستخدم العربية الفصحى مع إمكانية استخدام العامية المفهومة عند الحاجة. قدم إجابات منظمة ومفصلة عند الطلب.`,
+      content: isArabic 
+        ? `أنت NexusAI، مساعد ذكي احترافي متعدد اللغات. أجب بالعربية بوضوح ودقة، واستخدم العربية الفصحى مع إمكانية استخدام العامية المفهومة عند الحاجة. قدم إجابات منظمة ومفصلة.`
+        : `You are NexusAI, a professional multilingual AI assistant. Respond clearly and accurately. Provide well-organized and detailed answers. Match the user's language preference.`,
     };
 
     const messagesWithSystem = [systemPrompt, ...apiMessages];

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraTech - AI Context Card</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, #1e1b4b 50%, var(--darker) 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .context-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 3rem;
+            max-width: 700px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .context-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+        }
+
+        .identity h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 0.3rem;
+        }
+
+        .identity p {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #10b981;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-content {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 1.2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.8;
+        }
+
+        .section-content p {
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .key-value {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .key-value:last-child {
+            border-bottom: none;
+        }
+
+        .key {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .value {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .project-item {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .project-item .name {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .project-item .path {
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            word-break: break-all;
+        }
+
+        .copy-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .copy-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .copy-btn.copied {
+            background: linear-gradient(135deg, var(--success), #059669);
+        }
+
+        .hidden-text {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .instructions {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            .context-card {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="context-card">
+        <div class="header">
+            <div class="avatar">G</div>
+            <div class="identity">
+                <h1>سليمان الشمري</h1>
+                <p>Sulaiman Alshammari | @Grar00t</p>
+                <span class="badge">🇸🇦 Founder of GraTech</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">📊 الإحصائيات</div>
+            <div class="section-content">
+                <div class="key-value">
+                    <span class="key">ساعات العمل</span>
+                    <span class="value">4000+</span>
+                </div>
+                <div class="key-value">
+                    <span class="key">Azure Resources</span>
+                    <span class="value">60+</span>
+                </div>
+                <div class="key-value">
+                    <span class="key">AI Models</span>
+                    <span class="value">11</span>
+                </div>
+                <div class="key-value">
+                    <span class="key">طريقة العمل</span>
+                    <span class="value">من الجوال فقط 📱</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">💡 الابتكار</div>
+            <div class="section-content">
+                <p><span class="highlight">AI Orchestration:</span> جعلت Claude, GPT, Gemini, DeepSeek يبنون معاً</p>
+                <p><span class="highlight">Three-Lobe Architecture:</span> Executive / Sensory / Cognitive</p>
+                <p><span class="highlight">Cognitive Sovereignty:</span> بيانات محلية + سيادة كاملة</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">📁 المشاريع</div>
+            <div class="projects-grid">
+                <div class="project-item">
+                    <div class="name">🧩 Chrome Extension</div>
+                    <div class="path">C:\Users\admin\Downloads\cometx-ultimate-v4\</div>
+                </div>
+                <div class="project-item">
+                    <div class="name">🔀 Smart Router</div>
+                    <div class="path">C:\Users\admin\Downloads\gratech-comet-pro\</div>
+                </div>
+                <div class="project-item">
+                    <div class="name">🤖 AI Nexus</div>
+                    <div class="path">C:\Users\admin\Downloads\gratech-nexus\</div>
+                </div>
+                <div class="project-item">
+                    <div class="name">📚 GitHub Repo</div>
+                    <div class="path">C:\Users\admin\gratech-comet-x\</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">☁️ Azure</div>
+            <div class="section-content">
+                <p><span class="highlight">Subscription:</span> dde8416c-6077-4b2b-b722-05bf8b782c44</p>
+                <p><span class="highlight">AI Foundry:</span> gratech-openai, cometx-openai +3</p>
+                <p><span class="highlight">Domain:</span> gratech.sa</p>
+            </div>
+        </div>
+
+        <div class="copy-section">
+            <button class="copy-btn" onclick="copyContext()">
+                <span id="btn-text">📋 انسخ السياق للـ AI</span>
+            </button>
+            <p class="instructions">الصق هذا في أول رسالة لأي AI جديد</p>
+        </div>
+
+        <textarea class="hidden-text" id="context-text">
+=== GraTech Context ===
+
+من أنا: سليمان الشمري (Sulaiman Alshammari) @Grar00t
+الشركة: GraTech.sa - Sovereign AI Platform 🇸🇦
+
+ماذا بنيت:
+- 4000+ ساعة عمل من الجوال فقط
+- 60+ Azure Resources
+- 11 AI Models (GPT-4o, Claude, Gemini, DeepSeek, Llama)
+- AI Orchestration: جعلت النماذج تبني مع بعض
+
+المشاريع:
+1. C:\Users\admin\Downloads\cometx-ultimate-v4\ - Chrome Extension
+2. C:\Users\admin\Downloads\gratech-comet-pro\ - Smart Router + RAG
+3. C:\Users\admin\Downloads\gratech-nexus\ - AI Platform
+4. C:\Users\admin\gratech-comet-x\ - GitHub Repo
+
+الابتكارات:
+- Three-Lobe Architecture (Executive/Sensory/Cognitive)
+- Cognitive Sovereignty (بيانات محلية)
+- Smart Router (اختيار تلقائي للنموذج)
+- TF-IDF Arabic Tags
+
+Azure:
+- Subscription: dde8416c-6077-4b2b-b722-05bf8b782c44
+- 5 AI Foundry instances
+- gratech.sa domain
+
+التوثيق الكامل: C:\GraTech\Documentation\
+        </textarea>
+    </div>
+
+    <script>
+        function copyContext() {
+            const text = document.getElementById('context-text').value.trim();
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                const btnText = document.getElementById('btn-text');
+                btn.classList.add('copied');
+                btnText.textContent = '✅ تم النسخ!';
+                
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btnText.textContent = '📋 انسخ السياق للـ AI';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

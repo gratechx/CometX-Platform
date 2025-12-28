@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraTech Assistant - Chat Widget</title>
+    <style>
+        /* GraTech Chat Widget Styles */
+        :root {
+            --gratech-primary: #0078D4;
+            --gratech-secondary: #106EBE;
+            --gratech-accent: #00BCF2;
+            --gratech-dark: #1a1a2e;
+            --gratech-light: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Chat Button */
+        .chat-button {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gratech-primary), var(--gratech-accent));
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 120, 212, 0.4);
+            transition: all 0.3s ease;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(0, 120, 212, 0.6);
+        }
+
+        .chat-button svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        .chat-button .close-icon {
+            display: none;
+        }
+
+        .chat-button.active .chat-icon {
+            display: none;
+        }
+
+        .chat-button.active .close-icon {
+            display: block;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 400px;
+            height: 600px;
+            background: var(--gratech-light);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 9998;
+            animation: slideUp 0.3s ease;
+        }
+
+        .chat-container.active {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, var(--gratech-primary), var(--gratech-secondary));
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .chat-header-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chat-header-info p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .message.bot {
+            flex-direction: row;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gratech-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: #6c757d;
+        }
+
+        .message-content {
+            max-width: 280px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-top-right-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: var(--gratech-primary);
+            color: white;
+            border-top-left-radius: 4px;
+        }
+
+        /* Chat Input */
+        .chat-input-container {
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: var(--gratech-primary);
+        }
+
+        .chat-send-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--gratech-primary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send-btn:hover {
+            background: var(--gratech-secondary);
+            transform: scale(1.05);
+        }
+
+        .chat-send-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: white;
+            border-radius: 16px;
+            width: fit-content;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #ccc;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        /* Powered By */
+        .powered-by {
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            color: #6c757d;
+            background: #f8f9fa;
+        }
+
+        .powered-by a {
+            color: var(--gratech-primary);
+            text-decoration: none;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 480px) {
+            .chat-container {
+                width: calc(100% - 32px);
+                height: calc(100% - 120px);
+                right: 16px;
+                bottom: 90px;
+                border-radius: 12px;
+            }
+
+            .chat-button {
+                width: 56px;
+                height: 56px;
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Chat Button -->
+    <button class="chat-button" id="chatButton" onclick="toggleChat()">
+        <svg class="chat-icon" viewBox="0 0 24 24">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+        </svg>
+        <svg class="close-icon" viewBox="0 0 24 24">
+            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+    </button>
+
+    <!-- Chat Container -->
+    <div class="chat-container" id="chatContainer">
+        <div class="chat-header">
+            <div class="chat-header-avatar">🤖</div>
+            <div class="chat-header-info">
+                <h3>GraTech Assistant <span class="status-dot"></span></h3>
+                <p>مساعدك الذكي من GraTech</p>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    مرحباً! 👋 أنا مساعد GraTech الذكي. كيف يمكنني مساعدتك اليوم؟
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="chatInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleKeyPress(event)">
+            <button class="chat-send-btn" onclick="sendMessage()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="powered-by">
+            Powered by <a href="https://www.gratech.sa" target="_blank">GraTech.sa</a> + Microsoft Copilot Studio
+        </div>
+    </div>
+
+    <script>
+        // GraTech Assistant Configuration
+        const COPILOT_API = 'https://default2b8ec5ec68ed4935ace0615c47227e.60.environment.api.powerplatform.com/copilotstudio/dataverse-backed/authenticated/bots/Default_graTechAssistant/conversations?api-version=2022-03-01-preview';
+        
+        let conversationId = null;
+        let isTyping = false;
+
+        function toggleChat() {
+            const container = document.getElementById('chatContainer');
+            const button = document.getElementById('chatButton');
+            container.classList.toggle('active');
+            button.classList.toggle('active');
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+                <div class="message-content">${content}</div>
+            `;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTyping() {
+            if (isTyping) return;
+            isTyping = true;
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="typing-indicator">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            isTyping = false;
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            
+            // Show typing indicator
+            showTyping();
+            
+            try {
+                // For demo/testing - simulated response
+                // In production, this would call the actual Copilot API
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                hideTyping();
+                
+                // Simulated intelligent responses
+                let response = '';
+                const lowerMessage = message.toLowerCase();
+                
+                if (lowerMessage.includes('مرحبا') || lowerMessage.includes('هلا') || lowerMessage.includes('hello')) {
+                    response = 'أهلاً وسهلاً! 😊 أنا هنا لمساعدتك. كيف يمكنني خدمتك؟';
+                } else if (lowerMessage.includes('خدمات') || lowerMessage.includes('services')) {
+                    response = 'نقدم في GraTech خدمات متميزة:\n\n🤖 حلول الذكاء الاصطناعي\n☁️ الحوسبة السحابية\n⚙️ الأتمتة الذكية\n💻 تطوير البرمجيات\n\nهل تريد معرفة المزيد عن أي منها؟';
+                } else if (lowerMessage.includes('تواصل') || lowerMessage.includes('contact')) {
+                    response = 'يمكنك التواصل معنا عبر:\n\n📧 admin@gratech.sa\n🌐 www.gratech.sa\n\nسنسعد بخدمتك!';
+                } else if (lowerMessage.includes('موعد') || lowerMessage.includes('استشارة')) {
+                    response = 'يسعدني مساعدتك في حجز استشارة تقنية! 📅\n\nيرجى إرسال بريدك الإلكتروني وسيتواصل معك فريقنا خلال 24 ساعة.';
+                } else {
+                    response = 'شكراً لتواصلك! 🙏\n\nسأبحث عن إجابة لسؤالك. إذا كنت بحاجة لمساعدة فورية، يمكنك التواصل مع admin@gratech.sa';
+                }
+                
+                addMessage(response);
+                
+            } catch (error) {
+                hideTyping();
+                addMessage('عذراً، حدث خطأ. يرجى المحاولة مرة أخرى أو التواصل مع admin@gratech.sa');
+            }
+        }
+
+        // Initialize conversation on load
+        console.log('GraTech Assistant Widget Loaded');
+        console.log('API Endpoint:', COPILOT_API);
+    </script>
+
+</body>
+</html>

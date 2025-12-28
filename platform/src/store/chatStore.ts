@@ -3,13 +3,41 @@ import { persist } from 'zustand/middleware';
 import type { Conversation, Message, Settings, AIModel } from '@/types';
 import { generateId } from '@/lib/utils';
 
+// Get browser language for default
+const getBrowserLang = () => {
+  const lang = typeof navigator !== 'undefined' ? navigator.language.split('-')[0] : 'en';
+  return ['ar', 'en', 'fr', 'es', 'de'].includes(lang) ? lang : 'en';
+};
+
+// Model descriptions by language
+const modelDescriptions = {
+  'gpt-4.1': {
+    en: 'Most powerful OpenAI model - excellent for complex tasks and analysis',
+    ar: 'أقوى نموذج من OpenAI - ممتاز للمهام المعقدة والتحليل',
+  },
+  'gpt-4o': {
+    en: 'Fast and efficient GPT-4 model - great for general tasks',
+    ar: 'نموذج GPT-4 سريع وفعال - ممتاز للمهام العامة',
+  },
+  'o3-mini': {
+    en: 'Advanced reasoning model - excellent for logical problems',
+    ar: 'نموذج متقدم في التفكير - ممتاز للمسائل المنطقية',
+  },
+};
+
+// Get description based on current language
+export const getModelDescription = (modelId: string, lang: string) => {
+  const desc = modelDescriptions[modelId as keyof typeof modelDescriptions];
+  return desc ? (desc[lang as keyof typeof desc] || desc.en) : '';
+};
+
 // Available AI Models
 export const availableModels: AIModel[] = [
   {
     id: 'gpt-4.1',
-    name: 'gpt-4.1',
+    name: 'gpt-41',
     displayName: 'GPT-4.1',
-    description: 'أقوى نموذج من OpenAI - ممتاز للمهام المعقدة والتحليل',
+    description: 'Most powerful OpenAI model - excellent for complex tasks',
     icon: '🧠',
     color: '#10a37f',
     provider: 'azure',
@@ -19,37 +47,37 @@ export const availableModels: AIModel[] = [
     isAvailable: true,
   },
   {
-    id: 'claude-opus-4-5',
-    name: 'claude-opus-4-5',
-    displayName: 'Claude Opus 4.5',
-    description: 'أذكى نموذج من Anthropic - متفوق في الإبداع والتفكير العميق',
-    icon: '🎭',
-    color: '#cc785c',
+    id: 'gpt-4o',
+    name: 'gpt-4o',
+    displayName: 'GPT-4o',
+    description: 'Fast and efficient GPT-4 model',
+    icon: '⚡',
+    color: '#00a67e',
     provider: 'azure',
-    capabilities: ['chat', 'code', 'analysis', 'reasoning', 'creative', 'multilingual'],
-    maxTokens: 200000,
-    contextWindow: 200000,
+    capabilities: ['chat', 'vision', 'code', 'analysis', 'multilingual'],
+    maxTokens: 128000,
+    contextWindow: 128000,
     isAvailable: true,
   },
   {
-    id: 'DeepSeek-R1-0528',
-    name: 'DeepSeek-R1-0528',
-    displayName: 'DeepSeek R1',
-    description: 'نموذج متقدم في التفكير والاستدلال - ممتاز للمسائل المنطقية',
+    id: 'o3-mini',
+    name: 'o3-mini',
+    displayName: 'O3 Mini',
+    description: 'Advanced reasoning model - excellent for logic',
     icon: '🔬',
     color: '#6366f1',
     provider: 'azure',
     capabilities: ['chat', 'code', 'analysis', 'reasoning', 'multilingual'],
-    maxTokens: 64000,
-    contextWindow: 64000,
+    maxTokens: 100000,
+    contextWindow: 200000,
     isAvailable: true,
   },
 ];
 
-// Default Settings
+// Default Settings - Auto-detect language
 const defaultSettings: Settings = {
   theme: 'dark',
-  language: 'ar',
+  language: getBrowserLang() as Settings['language'], // Auto-detect from browser
   defaultModel: 'gpt-4.1',
   streamingEnabled: true,
   soundEnabled: true,
@@ -124,7 +152,7 @@ export const useChatStore = create<ChatStore>()(
         const id = generateId();
         const newConversation: Conversation = {
           id,
-          title: 'محادثة جديدة',
+          title: get().settings.language === 'ar' ? 'محادثة جديدة' : 'New Chat',
           messages: [],
           model: model || get().settings.defaultModel,
           createdAt: new Date(),

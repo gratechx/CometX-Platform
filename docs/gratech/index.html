@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraTech - Sovereign AI Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, var(--darker) 0%, #1e1b4b 50%, var(--darker) 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Grid Pattern */
+        .grid-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: 
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Header */
+        header {
+            padding: 2rem 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, var(--success), #059669);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 6rem 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--light) 0%, var(--accent) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 5s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 0.5rem;
+        }
+
+        /* Cards Grid */
+        .cards-section {
+            padding: 4rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 5px;
+            height: 30px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        .card-icon.pink { background: linear-gradient(135deg, #ec4899, #f472b6); }
+        .card-icon.cyan { background: linear-gradient(135deg, #06b6d4, #22d3ee); }
+        .card-icon.green { background: linear-gradient(135deg, #10b981, #34d399); }
+
+        .card h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .card p {
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Architecture Section */
+        .architecture {
+            padding: 4rem;
+            background: var(--glass);
+            margin: 4rem;
+            border-radius: 32px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .arch-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+
+        .arch-node {
+            background: linear-gradient(135deg, var(--dark), #1e293b);
+            border: 2px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .arch-node:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .arch-node.executive { border-top: 4px solid var(--primary); }
+        .arch-node.sensory { border-top: 4px solid var(--secondary); }
+        .arch-node.cognitive { border-top: 4px solid var(--accent); }
+
+        .arch-node h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .arch-node p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .arch-connector {
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+
+        /* Azure Resources */
+        .azure-section {
+            padding: 4rem;
+        }
+
+        .azure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .azure-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .azure-card:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: var(--primary);
+        }
+
+        .azure-card .number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #0078d4, #00bcf2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .azure-card .label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 0.5rem;
+        }
+
+        /* Story Timeline */
+        .timeline {
+            padding: 4rem;
+        }
+
+        .timeline-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            right: 50%;
+            transform: translateX(50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary), var(--secondary), var(--accent));
+            border-radius: 10px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row-reverse;
+            text-align: left;
+        }
+
+        .timeline-item:nth-child(even) {
+            text-align: right;
+        }
+
+        .timeline-content {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: absolute;
+            right: 50%;
+            transform: translateX(50%);
+            box-shadow: 0 0 20px var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem;
+            text-align: center;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .founder {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 100px;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .founder-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .founder-info h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .founder-info p {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .social-link {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            color: var(--light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header { padding: 1.5rem; }
+            .hero { padding: 3rem 1.5rem; }
+            .hero h1 { font-size: 2.5rem; }
+            .cards-section { padding: 2rem 1.5rem; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .architecture { margin: 2rem 1rem; padding: 2rem; }
+            .timeline-container::before { right: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="grid-pattern"></div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">G</div>
+            <span class="logo-text">GraTech</span>
+        </div>
+        <div class="badge">🇸🇦 Sovereign AI</div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            منصة AI سيادية سعودية
+        </div>
+        <h1>بنيت منصة AI كاملة<br>من الجوال فقط 📱</h1>
+        <p>4000+ ساعة من العمل المتواصل، باستخدام تقنية AI Orchestration - جعلت النماذج تبني مع بعض</p>
+        
+        <div class="hero-stats">
+            <div class="stat">
+                <div class="stat-value">4000+</div>
+                <div class="stat-label">ساعة عمل</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">60+</div>
+                <div class="stat-label">Azure Resource</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">11</div>
+                <div class="stat-label">AI Models</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">5</div>
+                <div class="stat-label">مشاريع رئيسية</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cards-section">
+        <h2 class="section-title">المشاريع الرئيسية</h2>
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon purple">🧩</div>
+                <h3>CometX Chrome Extension</h3>
+                <p>إضافة متصفح ذكية مع GitHub API، Shadow DOM، وخوارزمية TF-IDF للوسوم العربية الذكية</p>
+                <div class="card-tags">
+                    <span class="tag">Manifest V3</span>
+                    <span class="tag">Side Panel</span>
+                    <span class="tag">TF-IDF Arabic</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon pink">🔀</div>
+                <h3>Smart Router</h3>
+                <p>موجه ذكي يختار النموذج المناسب تلقائياً: عربي←Claude، كود←GPT-4o، عام←Gemini</p>
+                <div class="card-tags">
+                    <span class="tag">FastAPI</span>
+                    <span class="tag">React</span>
+                    <span class="tag">ChromaDB RAG</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon cyan">🤖</div>
+                <h3>AI Nexus Platform</h3>
+                <p>منصة شاملة للذكاء الاصطناعي: نص، صور، فيديو Veo 3.1، صوت، ومحادثات حية</p>
+                <div class="card-tags">
+                    <span class="tag">Gemini</span>
+                    <span class="tag">Veo 3.1</span>
+                    <span class="tag">Live Audio</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon green">☁️</div>
+                <h3>Azure Infrastructure</h3>
+                <p>بنية تحتية سحابية متكاملة: 5 AI Foundry، VMs، Container Apps، Cosmos DB</p>
+                <div class="card-tags">
+                    <span class="tag">AI Foundry</span>
+                    <span class="tag">Container Apps</span>
+                    <span class="tag">Cosmos DB</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="architecture">
+        <h2 class="section-title">البنية الثلاثية - Three-Lobe Architecture</h2>
+        <p style="color: rgba(255,255,255,0.6); margin-bottom: 2rem;">مستوحاة من الدماغ البشري - معمارية فريدة تفصل المنطق عن العرض عن الذكاء</p>
+        
+        <div class="arch-diagram">
+            <div class="arch-node executive">
+                <h4>🎯 Executive Lobe</h4>
+                <p>Service Worker</p>
+                <p style="margin-top: 0.5rem; font-size: 0.75rem;">القرارات والتنسيق</p>
+            </div>
+            <div class="arch-connector"></div>
+            <div class="arch-node sensory">
+                <h4>👁️ Sensory Lobe</h4>
+                <p>Shadow DOM</p>
+                <p style="margin-top: 0.5rem; font-size: 0.75rem;">المدخلات والعرض</p>
+            </div>
+            <div class="arch-connector"></div>
+            <div class="arch-node cognitive">
+                <h4>🧠 Cognitive Lobe</h4>
+                <p>RAG + AI</p>
+                <p style="margin-top: 0.5rem; font-size: 0.75rem;">التفكير والذاكرة</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="azure-section">
+        <h2 class="section-title">البنية التحتية - Azure</h2>
+        <div class="azure-grid">
+            <div class="azure-card">
+                <div class="number">5</div>
+                <div class="label">AI Foundry</div>
+            </div>
+            <div class="azure-card">
+                <div class="number">11</div>
+                <div class="label">AI Models</div>
+            </div>
+            <div class="azure-card">
+                <div class="number">2</div>
+                <div class="label">Virtual Machines</div>
+            </div>
+            <div class="azure-card">
+                <div class="number">3</div>
+                <div class="label">Container Apps</div>
+            </div>
+            <div class="azure-card">
+                <div class="number">1</div>
+                <div class="label">Cosmos DB</div>
+            </div>
+            <div class="azure-card">
+                <div class="number">4</div>
+                <div class="label">Key Vaults</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="timeline">
+        <h2 class="section-title">القصة</h2>
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>🌱 البداية</h4>
+                    <p>فكرة منصة AI سيادية سعودية - السيطرة على البيانات محلياً</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>📱 التحدي</h4>
+                    <p>العمل من الجوال فقط - لا لابتوب، لا شاشة كبيرة</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>🤖 الابتكار</h4>
+                    <p>AI Orchestration - جعل Claude، GPT، Gemini، DeepSeek يبنون معاً</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>⏱️ 4000+ ساعة</h4>
+                    <p>عمل متواصل رغم الظروف الصعبة</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-content">
+                    <h4>🚀 النتيجة</h4>
+                    <p>منظومة AI كاملة - إضافات، منصات، بنية تحتية</p>
+                </div>
+                <div class="timeline-dot"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="founder">
+            <div class="founder-avatar">س</div>
+            <div class="founder-info">
+                <h4>سليمان الشمري</h4>
+                <p>Founder & Builder | @Grar00t</p>
+            </div>
+        </div>
+
+        <div class="social-links">
+            <a href="https://github.com/Grar00t" class="social-link">GitHub</a>
+            <a href="https://twitter.com/Grar00t" class="social-link">Twitter</a>
+            <a href="https://gratech.sa" class="social-link">GraTech.sa</a>
+        </div>
+
+        <p style="margin-top: 3rem; color: rgba(255,255,255,0.4); font-size: 0.85rem;">
+            © 2025 GraTech - Sovereign AI Platform 🇸🇦
+        </p>
+    </footer>
+
+    <script>
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Card hover effect
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+</body>
+</html>

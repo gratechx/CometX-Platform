@@ -1,0 +1,137 @@
+<!-- 
+  GraTech Assistant Chat Widget
+  أضف هذا الكود قبل </body> في موقعك
+-->
+
+<!-- GraTech Chat Widget Script -->
+<script>
+(function() {
+    // Configuration
+    const GRATECH_CONFIG = {
+        botName: 'GraTech Assistant',
+        botAvatar: '🤖',
+        primaryColor: '#0078D4',
+        position: 'bottom-right', // bottom-right, bottom-left
+        language: 'ar',
+        welcomeMessage: 'مرحباً! 👋 أنا مساعد GraTech الذكي. كيف يمكنني مساعدتك اليوم؟',
+        placeholder: 'اكتب رسالتك هنا...',
+        poweredBy: 'GraTech.sa'
+    };
+
+    // Inject Styles
+    const styles = `
+        #gratech-chat-widget * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        #gratech-chat-button {
+            position: fixed; bottom: 24px; right: 24px; width: 60px; height: 60px;
+            border-radius: 50%; background: linear-gradient(135deg, #0078D4, #00BCF2);
+            border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(0,120,212,0.4);
+            transition: all 0.3s; z-index: 99999; display: flex; align-items: center; justify-content: center;
+        }
+        #gratech-chat-button:hover { transform: scale(1.1); }
+        #gratech-chat-button svg { width: 28px; height: 28px; fill: white; }
+        #gratech-chat-container {
+            position: fixed; bottom: 96px; right: 24px; width: 380px; height: 520px;
+            background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none; flex-direction: column; z-index: 99998; overflow: hidden;
+        }
+        #gratech-chat-container.active { display: flex; animation: gtSlideUp 0.3s ease; }
+        @keyframes gtSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .gt-header { background: linear-gradient(135deg, #0078D4, #106EBE); color: #fff; padding: 16px; display: flex; align-items: center; gap: 12px; }
+        .gt-avatar { width: 44px; height: 44px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .gt-info h4 { margin: 0 0 4px; font-size: 15px; } .gt-info p { margin: 0; font-size: 12px; opacity: 0.9; }
+        .gt-status { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; display: inline-block; margin-right: 6px; }
+        .gt-messages { flex: 1; padding: 16px; overflow-y: auto; background: #f5f5f5; }
+        .gt-msg { margin-bottom: 12px; display: flex; gap: 8px; }
+        .gt-msg.user { flex-direction: row-reverse; }
+        .gt-msg-avatar { width: 28px; height: 28px; background: #0078D4; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; }
+        .gt-msg.user .gt-msg-avatar { background: #6c757d; }
+        .gt-msg-text { max-width: 260px; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
+        .gt-msg.bot .gt-msg-text { background: #fff; border: 1px solid #e0e0e0; }
+        .gt-msg.user .gt-msg-text { background: #0078D4; color: #fff; }
+        .gt-input-area { padding: 12px; background: #fff; border-top: 1px solid #e0e0e0; display: flex; gap: 10px; }
+        .gt-input { flex: 1; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 20px; font-size: 13px; outline: none; }
+        .gt-input:focus { border-color: #0078D4; }
+        .gt-send { width: 42px; height: 42px; background: #0078D4; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .gt-send svg { width: 18px; height: 18px; fill: #fff; }
+        .gt-powered { text-align: center; padding: 6px; font-size: 10px; color: #888; background: #f5f5f5; }
+        .gt-powered a { color: #0078D4; text-decoration: none; }
+        @media (max-width: 480px) { #gratech-chat-container { width: calc(100% - 32px); right: 16px; height: 70vh; } }
+    `;
+
+    const styleEl = document.createElement('style');
+    styleEl.textContent = styles;
+    document.head.appendChild(styleEl);
+
+    // Inject HTML
+    const widgetHTML = `
+        <button id="gratech-chat-button" onclick="GraTechChat.toggle()">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+        </button>
+        <div id="gratech-chat-container">
+            <div class="gt-header">
+                <div class="gt-avatar">${GRATECH_CONFIG.botAvatar}</div>
+                <div class="gt-info">
+                    <h4><span class="gt-status"></span>${GRATECH_CONFIG.botName}</h4>
+                    <p>مساعدك الذكي من GraTech</p>
+                </div>
+            </div>
+            <div class="gt-messages" id="gt-messages">
+                <div class="gt-msg bot">
+                    <div class="gt-msg-avatar">${GRATECH_CONFIG.botAvatar}</div>
+                    <div class="gt-msg-text">${GRATECH_CONFIG.welcomeMessage}</div>
+                </div>
+            </div>
+            <div class="gt-input-area">
+                <input type="text" class="gt-input" id="gt-input" placeholder="${GRATECH_CONFIG.placeholder}" onkeypress="if(event.key==='Enter')GraTechChat.send()">
+                <button class="gt-send" onclick="GraTechChat.send()">
+                    <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                </button>
+            </div>
+            <div class="gt-powered">Powered by <a href="https://www.gratech.sa" target="_blank">${GRATECH_CONFIG.poweredBy}</a></div>
+        </div>
+    `;
+
+    const container = document.createElement('div');
+    container.id = 'gratech-chat-widget';
+    container.innerHTML = widgetHTML;
+    document.body.appendChild(container);
+
+    // Chat Logic
+    window.GraTechChat = {
+        toggle: function() {
+            document.getElementById('gratech-chat-container').classList.toggle('active');
+        },
+        addMsg: function(text, isUser) {
+            const msgs = document.getElementById('gt-messages');
+            const div = document.createElement('div');
+            div.className = 'gt-msg ' + (isUser ? 'user' : 'bot');
+            div.innerHTML = '<div class="gt-msg-avatar">' + (isUser ? '👤' : GRATECH_CONFIG.botAvatar) + '</div><div class="gt-msg-text">' + text + '</div>';
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        },
+        send: async function() {
+            const input = document.getElementById('gt-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            this.addMsg(msg, true);
+            input.value = '';
+            
+            // Simulate response (replace with actual API call)
+            setTimeout(() => {
+                const responses = {
+                    'مرحبا': 'أهلاً وسهلاً! كيف يمكنني مساعدتك؟',
+                    'خدمات': '🤖 نقدم: الذكاء الاصطناعي، الحوسبة السحابية، الأتمتة، تطوير البرمجيات',
+                    'تواصل': '📧 admin@gratech.sa | 🌐 www.gratech.sa'
+                };
+                let reply = 'شكراً لتواصلك! للمزيد تواصل مع admin@gratech.sa';
+                for (let key in responses) {
+                    if (msg.includes(key)) { reply = responses[key]; break; }
+                }
+                this.addMsg(reply, false);
+            }, 1000);
+        }
+    };
+
+    console.log('✅ GraTech Chat Widget Loaded');
+})();
+</script>

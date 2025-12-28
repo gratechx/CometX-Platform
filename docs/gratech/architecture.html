@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraTech - System Architecture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 3rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.6);
+            font-size: 1.1rem;
+        }
+
+        /* Architecture Container */
+        .architecture {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Layer Sections */
+        .layer {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .layer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 24px 24px 0 0;
+        }
+
+        .layer.user::before { background: linear-gradient(90deg, var(--primary), var(--secondary)); }
+        .layer.apps::before { background: linear-gradient(90deg, var(--secondary), var(--accent)); }
+        .layer.services::before { background: linear-gradient(90deg, var(--accent), var(--success)); }
+        .layer.infra::before { background: linear-gradient(90deg, var(--success), var(--warning)); }
+
+        .layer-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .layer-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .layer.user .layer-icon { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+        .layer.apps .layer-icon { background: linear-gradient(135deg, var(--secondary), var(--accent)); }
+        .layer.services .layer-icon { background: linear-gradient(135deg, var(--accent), var(--success)); }
+        .layer.infra .layer-icon { background: linear-gradient(135deg, var(--success), var(--warning)); }
+
+        .layer-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .layer-subtitle {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Nodes Grid */
+        .nodes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .node {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .node:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .node-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .node-icon {
+            font-size: 1.5rem;
+        }
+
+        .node-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .node-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-tag {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            color: var(--accent);
+        }
+
+        .node-desc {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+        }
+
+        /* Connection Lines */
+        .connection {
+            display: flex;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        .connection-line {
+            width: 4px;
+            height: 40px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .connection-line::after {
+            content: '↓';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+
+        /* Three Lobe Detail */
+        .three-lobe {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1));
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            padding: 2rem;
+            margin: 3rem 0;
+        }
+
+        .three-lobe h3 {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lobes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .lobe {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .lobe.executive { border-top: 4px solid var(--primary); }
+        .lobe.sensory { border-top: 4px solid var(--secondary); }
+        .lobe.cognitive { border-top: 4px solid var(--accent); }
+
+        .lobe-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .lobe h4 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .lobe .component {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .lobe p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .lobe-connections {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .lobe-arrow {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        /* Data Flow */
+        .data-flow {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .data-flow h3 {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1.3rem;
+        }
+
+        .flow-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .flow-step {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+        }
+
+        .flow-step .step-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .flow-step .step-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .flow-arrow {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .lobes {
+                grid-template-columns: 1fr;
+            }
+            .flow-diagram {
+                flex-direction: column;
+            }
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>GraTech System Architecture</h1>
+        <p>Complete technical overview of the Sovereign AI Platform</p>
+    </div>
+
+    <div class="architecture">
+        <!-- User Layer -->
+        <div class="layer user">
+            <div class="layer-header">
+                <div class="layer-icon">👤</div>
+                <div>
+                    <div class="layer-title">User Interface Layer</div>
+                    <div class="layer-subtitle">How users interact with GraTech</div>
+                </div>
+            </div>
+            <div class="nodes">
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🌐</span>
+                        <span class="node-name">Web Browser</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Chrome</span>
+                        <span class="tech-tag">Edge</span>
+                    </div>
+                    <div class="node-desc">Primary access point via Chrome Extension with Side Panel UI</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">📱</span>
+                        <span class="node-name">Mobile Access</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">PWA</span>
+                        <span class="tech-tag">Responsive</span>
+                    </div>
+                    <div class="node-desc">Web-based access optimized for mobile devices</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">⌨️</span>
+                        <span class="node-name">API Access</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">REST</span>
+                        <span class="tech-tag">WebSocket</span>
+                    </div>
+                    <div class="node-desc">Direct API integration for custom applications</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="connection">
+            <div class="connection-line"></div>
+        </div>
+
+        <!-- Application Layer -->
+        <div class="layer apps">
+            <div class="layer-header">
+                <div class="layer-icon">📦</div>
+                <div>
+                    <div class="layer-title">Application Layer</div>
+                    <div class="layer-subtitle">Core GraTech products</div>
+                </div>
+            </div>
+            <div class="nodes">
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🧩</span>
+                        <span class="node-name">CometX Extension</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Manifest V3</span>
+                        <span class="tech-tag">Shadow DOM</span>
+                        <span class="tech-tag">Side Panel</span>
+                    </div>
+                    <div class="node-desc">Chrome Extension with GitHub integration, TF-IDF tags, and AI chat</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🔀</span>
+                        <span class="node-name">Smart Router</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">FastAPI</span>
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">Routing Logic</span>
+                    </div>
+                    <div class="node-desc">Automatically selects optimal AI model based on query type</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🤖</span>
+                        <span class="node-name">AI Nexus</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">React</span>
+                        <span class="tech-tag">TypeScript</span>
+                        <span class="tech-tag">Gemini</span>
+                    </div>
+                    <div class="node-desc">Full AI platform with text, image, video (Veo 3.1), and audio generation</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🧠</span>
+                        <span class="node-name">RAG System</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">ChromaDB</span>
+                        <span class="tech-tag">Embeddings</span>
+                        <span class="tech-tag">Vector Search</span>
+                    </div>
+                    <div class="node-desc">Retrieval Augmented Generation for contextual AI responses</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Three Lobe Architecture -->
+        <div class="three-lobe">
+            <h3>🧠 Three-Lobe Architecture (Brain-Inspired)</h3>
+            <div class="lobes">
+                <div class="lobe executive">
+                    <div class="lobe-emoji">🎯</div>
+                    <h4>Executive Lobe</h4>
+                    <div class="component">Service Worker</div>
+                    <p>Decision-making, coordination, background processing, API orchestration</p>
+                </div>
+                <div class="lobe sensory">
+                    <div class="lobe-emoji">👁️</div>
+                    <h4>Sensory Lobe</h4>
+                    <div class="component">Shadow DOM</div>
+                    <p>User input, visual rendering, UI isolation, DOM encapsulation</p>
+                </div>
+                <div class="lobe cognitive">
+                    <div class="lobe-emoji">🧠</div>
+                    <h4>Cognitive Lobe</h4>
+                    <div class="component">RAG + AI Models</div>
+                    <p>Memory, reasoning, context retrieval, intelligent processing</p>
+                </div>
+            </div>
+            <div class="lobe-connections">
+                <span class="lobe-arrow">⟷</span>
+            </div>
+        </div>
+
+        <div class="connection">
+            <div class="connection-line"></div>
+        </div>
+
+        <!-- Services Layer -->
+        <div class="layer services">
+            <div class="layer-header">
+                <div class="layer-icon">⚙️</div>
+                <div>
+                    <div class="layer-title">AI Services Layer</div>
+                    <div class="layer-subtitle">Multi-model AI orchestration</div>
+                </div>
+            </div>
+            <div class="nodes">
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🟢</span>
+                        <span class="node-name">GPT-4o</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Code</span>
+                        <span class="tech-tag">Analysis</span>
+                    </div>
+                    <div class="node-desc">Primary model for code generation and technical tasks</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🟣</span>
+                        <span class="node-name">Claude</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Arabic</span>
+                        <span class="tech-tag">Writing</span>
+                    </div>
+                    <div class="node-desc">Specialized for Arabic language and creative writing</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🔵</span>
+                        <span class="node-name">Gemini</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Multi-modal</span>
+                        <span class="tech-tag">Video</span>
+                    </div>
+                    <div class="node-desc">General tasks, image understanding, Veo 3.1 video</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🟡</span>
+                        <span class="node-name">DeepSeek</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Reasoning</span>
+                        <span class="tech-tag">Research</span>
+                    </div>
+                    <div class="node-desc">Deep reasoning and research assistance</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🟠</span>
+                        <span class="node-name">Llama</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Open Source</span>
+                        <span class="tech-tag">Local</span>
+                    </div>
+                    <div class="node-desc">Self-hosted option for maximum data sovereignty</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="connection">
+            <div class="connection-line"></div>
+        </div>
+
+        <!-- Infrastructure Layer -->
+        <div class="layer infra">
+            <div class="layer-header">
+                <div class="layer-icon">☁️</div>
+                <div>
+                    <div class="layer-title">Infrastructure Layer (Azure)</div>
+                    <div class="layer-subtitle">60+ resources powering GraTech</div>
+                </div>
+            </div>
+            <div class="nodes">
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🧠</span>
+                        <span class="node-name">AI Foundry (x5)</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">gratech-openai</span>
+                        <span class="tech-tag">cometx-openai</span>
+                    </div>
+                    <div class="node-desc">5 AI Foundry instances with 11 deployed models</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🖥️</span>
+                        <span class="node-name">Virtual Machines</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">VM1</span>
+                        <span class="tech-tag">VM2</span>
+                    </div>
+                    <div class="node-desc">Compute instances for custom workloads</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">📦</span>
+                        <span class="node-name">Container Apps</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Docker</span>
+                        <span class="tech-tag">Kubernetes</span>
+                    </div>
+                    <div class="node-desc">Containerized microservices deployment</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🗄️</span>
+                        <span class="node-name">Cosmos DB</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">NoSQL</span>
+                        <span class="tech-tag">Global</span>
+                    </div>
+                    <div class="node-desc">Globally distributed database</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🔐</span>
+                        <span class="node-name">Key Vaults (x4)</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">Secrets</span>
+                        <span class="tech-tag">Keys</span>
+                    </div>
+                    <div class="node-desc">Secure secrets and API key management</div>
+                </div>
+                <div class="node">
+                    <div class="node-header">
+                        <span class="node-icon">🌐</span>
+                        <span class="node-name">gratech.sa</span>
+                    </div>
+                    <div class="node-tech">
+                        <span class="tech-tag">DNS</span>
+                        <span class="tech-tag">CDN</span>
+                    </div>
+                    <div class="node-desc">Custom domain with CDN distribution</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow -->
+        <div class="data-flow">
+            <h3>📊 Smart Router Data Flow</h3>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div class="step-icon">💬</div>
+                    <div class="step-name">User Query</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="step-icon">🔍</div>
+                    <div class="step-name">Language Detection</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="step-icon">🎯</div>
+                    <div class="step-name">Smart Router</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="step-icon">🤖</div>
+                    <div class="step-name">Optimal Model</div>
+                </div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-step">
+                    <div class="step-icon">✨</div>
+                    <div class="step-name">Response</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

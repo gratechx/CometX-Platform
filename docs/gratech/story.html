@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraTech - قصة البناء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.15) 0%, transparent 40%),
+                linear-gradient(135deg, var(--darker) 0%, #1e1b4b 50%, var(--darker) 100%);
+        }
+
+        /* Stars */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+        }
+
+        header h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--light) 0%, var(--accent) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: gradient 5s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header p {
+            font-size: 1.3rem;
+            color: rgba(255,255,255,0.6);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Timeline Container */
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        /* Central Line */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 50%;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: linear-gradient(180deg, 
+                var(--primary) 0%, 
+                var(--secondary) 25%, 
+                var(--accent) 50%, 
+                var(--success) 75%,
+                var(--primary) 100%);
+            border-radius: 10px;
+            transform: translateX(50%);
+        }
+
+        /* Timeline Item */
+        .timeline-item {
+            position: relative;
+            margin-bottom: 4rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row-reverse;
+        }
+
+        /* Content Box */
+        .timeline-content {
+            width: 45%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .timeline-content:hover {
+            transform: scale(1.03);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: 5%;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-right: 5%;
+        }
+
+        /* Timeline Dot */
+        .timeline-dot {
+            position: absolute;
+            right: 50%;
+            transform: translateX(50%);
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            border: 4px solid var(--darker);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        /* Content Elements */
+        .timeline-emoji {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .timeline-phase {
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-desc {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .timeline-highlight {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .timeline-highlight strong {
+            color: var(--accent);
+        }
+
+        /* Quote Section */
+        .quote-section {
+            text-align: center;
+            padding: 6rem 2rem;
+            position: relative;
+        }
+
+        .quote {
+            font-size: 2rem;
+            font-weight: 300;
+            font-style: italic;
+            color: rgba(255,255,255,0.8);
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .quote::before,
+        .quote::after {
+            content: '"';
+            font-size: 4rem;
+            color: var(--primary);
+            position: absolute;
+        }
+
+        .quote::before {
+            top: -20px;
+            right: -20px;
+        }
+
+        .quote::after {
+            bottom: -40px;
+            left: -20px;
+        }
+
+        .quote-author {
+            margin-top: 2rem;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        /* Results Section */
+        .results {
+            padding: 6rem 2rem;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .results h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--dark), #1e293b);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+
+        .result-card .emoji {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-card .value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-card .label {
+            color: rgba(255,255,255,0.6);
+            margin-top: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.5rem; }
+            
+            .timeline::before {
+                right: 20px;
+                transform: none;
+            }
+            
+            .timeline-item,
+            .timeline-item:nth-child(odd) {
+                flex-direction: column;
+            }
+            
+            .timeline-content,
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                width: calc(100% - 50px);
+                margin: 0 0 0 auto;
+            }
+            
+            .timeline-dot {
+                right: 20px;
+                transform: none;
+            }
+            
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="stars" id="stars"></div>
+
+    <header>
+        <h1>🚀 قصة GraTech</h1>
+        <p>كيف بنيت منصة AI سيادية كاملة من الجوال فقط</p>
+    </header>
+
+    <div class="timeline">
+        <!-- Phase 1 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">1</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">💡</span>
+                <div class="timeline-phase">البداية</div>
+                <h3 class="timeline-title">الفكرة والرؤية</h3>
+                <p class="timeline-desc">
+                    بدأت الفكرة من سؤال بسيط: لماذا نرسل بياناتنا لخوادم أجنبية؟
+                    أردت بناء منصة AI سعودية سيادية - بيانات محلية وذكاء اصطناعي مملوك.
+                </p>
+                <div class="timeline-highlight">
+                    <strong>السيادة المعرفية:</strong> بياناتك تبقى معك
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">2</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">📱</span>
+                <div class="timeline-phase">التحدي</div>
+                <h3 class="timeline-title">من الجوال فقط</h3>
+                <p class="timeline-desc">
+                    لا لابتوب، لا شاشة كبيرة. فقط جوال ورؤية.
+                    كثير يقولون مستحيل تبني منصة AI من الجوال. قررت أثبت العكس.
+                </p>
+                <div class="timeline-highlight">
+                    <strong>الأداة:</strong> هاتف ذكي + عزيمة لا تنكسر
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">3</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">🤖</span>
+                <div class="timeline-phase">الابتكار</div>
+                <h3 class="timeline-title">AI Orchestration</h3>
+                <p class="timeline-desc">
+                    الفكرة الثورية: ليش أشتغل وحدي؟ خليت الـ AI يبني معي!
+                    Claude يكتب الأفكار، GPT يبرمج، Gemini يراجع، DeepSeek يحلل.
+                    فريق من 4 نماذج AI يبنون سوا!
+                </p>
+                <div class="timeline-highlight">
+                    <strong>التقنية:</strong> جعل النماذج تتحدث مع بعض وتبني معاً
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 4 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">4</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">⏰</span>
+                <div class="timeline-phase">المثابرة</div>
+                <h3 class="timeline-title">4000+ ساعة</h3>
+                <p class="timeline-desc">
+                    ليالي طويلة، أيام صعبة. لكن كل ساعة كانت استثمار في المستقبل.
+                    بناء الأكواد، تصميم المعمارية، حل المشاكل واحدة تلو الأخرى.
+                </p>
+                <div class="timeline-highlight">
+                    <strong>الدافع:</strong> الإيمان بأن السعودية تستحق AI سيادي
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 5 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">5</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">🧠</span>
+                <div class="timeline-phase">الابتكار</div>
+                <h3 class="timeline-title">Three-Lobe Architecture</h3>
+                <p class="timeline-desc">
+                    صممت معمارية مستوحاة من الدماغ البشري:
+                    Executive Lobe للقرارات،
+                    Sensory Lobe للمدخلات،
+                    Cognitive Lobe للتفكير.
+                </p>
+                <div class="timeline-highlight">
+                    <strong>الإلهام:</strong> الدماغ البشري كنموذج للتصميم
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 6 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">6</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">☁️</span>
+                <div class="timeline-phase">البنية التحتية</div>
+                <h3 class="timeline-title">60+ Azure Resources</h3>
+                <p class="timeline-desc">
+                    بنيت بنية تحتية متكاملة على Azure:
+                    5 AI Foundry، 11 نموذج AI، VMs، Container Apps، Cosmos DB، Key Vaults.
+                    كل شيء جاهز للتوسع.
+                </p>
+                <div class="timeline-highlight">
+                    <strong>النطاق:</strong> gratech.sa - هوية سعودية
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase 7 -->
+        <div class="timeline-item">
+            <div class="timeline-dot">7</div>
+            <div class="timeline-content">
+                <span class="timeline-emoji">🚀</span>
+                <div class="timeline-phase">النتيجة</div>
+                <h3 class="timeline-title">منظومة متكاملة</h3>
+                <p class="timeline-desc">
+                    5 مشاريع رئيسية: Chrome Extension، Smart Router، AI Nexus، RAG System، والمزيد.
+                    كل واحد يكمل الآخر في منظومة GraTech.
+                </p>
+                <div class="timeline-highlight">
+                    <strong>الرسالة:</strong> الحلم ممكن، حتى من جوالك 📱
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="quote-section">
+        <blockquote class="quote">
+            ما يهم الأدوات اللي معك، يهم الرؤية اللي في عقلك والإصرار اللي في قلبك
+        </blockquote>
+        <div class="quote-author">— سليمان الشمري</div>
+    </section>
+
+    <section class="results">
+        <h2>🏆 النتائج</h2>
+        <div class="results-grid">
+            <div class="result-card">
+                <div class="emoji">⏱️</div>
+                <div class="value">4000+</div>
+                <div class="label">ساعة عمل</div>
+            </div>
+            <div class="result-card">
+                <div class="emoji">☁️</div>
+                <div class="value">60+</div>
+                <div class="label">Azure Resource</div>
+            </div>
+            <div class="result-card">
+                <div class="emoji">🤖</div>
+                <div class="value">11</div>
+                <div class="label">AI Models</div>
+            </div>
+            <div class="result-card">
+                <div class="emoji">📦</div>
+                <div class="value">5</div>
+                <div class="label">مشاريع</div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">GraTech 🇸🇦</div>
+        <p class="footer-text">Sovereign AI Platform - Built with ❤️ from Saudi Arabia</p>
+    </footer>
+
+    <script>
+        // Create stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Scroll animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.timeline-content').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
